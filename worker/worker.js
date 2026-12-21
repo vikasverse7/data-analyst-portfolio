@@ -309,7 +309,11 @@ export default {
     if (url.pathname === "/api/resume" && request.method === "DELETE") {
       const session = await requireOwner(request, env);
       if (!session) return json({error:"Owner authentication required"}, 403, cors);
-      await deleteFile(env, session.token, "resume.pdf", "Delete portfolio resume");
+      try {
+        await deleteFile(env, session.token, "resume.pdf", "Delete portfolio resume");
+      } catch (error) {
+        return json({error:"Resume delete failed: " + error.message}, 500, cors);
+      }
       return json({ok:true, path:"resume.pdf"}, 200, cors);
     }
 
