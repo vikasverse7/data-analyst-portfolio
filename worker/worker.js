@@ -222,10 +222,10 @@ export default {
       return new Response(null, {
         status:302,
         headers:{
-          location:env.PORTFOLIO_ORIGIN + "/data-analyst-portfolio/",
+          location:url.origin + "/",
           "set-cookie":
             "portfolio_session=" + encodeURIComponent(session) +
-            "; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=28800"
+            "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800"
         }
       });
     }
@@ -234,8 +234,8 @@ export default {
       return new Response(null, {
         status:302,
         headers:{
-          location:env.PORTFOLIO_ORIGIN + "/data-analyst-portfolio/",
-          "set-cookie":"portfolio_session=; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=0"
+          location:url.origin + "/",
+          "set-cookie":"portfolio_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"
         }
       });
     }
@@ -307,6 +307,20 @@ export default {
       return json({ok:true, slug}, 200, cors);
     }
 
-    return new Response("Not found", {status:404});
+    // Serve the GitHub Pages portfolio through the Worker. OAuth and session
+    // requests are therefore same-origin, avoiding third-party cookie blocking.
+    const upstreamBase = env.PORTFOLIO_UPSTREAM || "https://vikasverse7.github.io/data-analyst-portfolio/";
+    const upstreamUrl = url.pathname === "/" || url.pathname === ""
+      ? upstreamBase
+      : new URL(url.pathname.slice(1), upstreamBase).toString() +
+        (url.search || "");
+    const upstreamResponse = await fetch(upstreamUrl, {
+      headers:{accept:request.headers.get("accept") || "*/*","user-agent":"Vikas-Portfolio-Worker"}
+    });
+    if (!upstreamResponse.ok) return new Response("Not found", {status:upstreamResponse.status});
+    const headers = new Headers(upstreamResponse.headers);
+    headers.delete("x-frame-options");
+    headers.delete("content-security-policy");
+    return new Response(upstreamResponse.body, {status:upstreamResponse.status, headers});
   }
 };
