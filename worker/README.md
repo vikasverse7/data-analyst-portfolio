@@ -24,11 +24,10 @@ Use this authorization callback URL:
 https://spring-dust-5c82.vikasg16777.workers.dev/auth/callback
 ```
 
-The OAuth App must have the repository write scope. The Worker requests `repo`,
-which includes private-repository access and is broader than needed for a
-public repository. For a public repository, a GitHub App with Contents write
-permission is safer. If using this OAuth App, review the repository/credential
-permissions carefully.
+The OAuth App must allow repository write access. The Worker requests
+`public_repo`, appropriate for this public repository. A GitHub App with
+repository-specific Contents write permission is safer if you prefer finer
+permissions.
 
 ## Deploy
 
