@@ -110,9 +110,11 @@ async function verifySignedState(secret, signedState) {
 }
 
 function validatePath(path) {
-  return path && !path.includes("\\") && path.split("/").every(part =>
-    part && part !== "." && part !== ".." && !part.startsWith(".")
-  );
+  if (!path || path.includes("\\") || path.includes("\0")) return false;
+  const parts = path.split("/");
+  if (parts.some(part => !part || part === "." || part === "..")) return false;
+  // Git refuses .git internals, but ordinary dot-prefixed project files are valid.
+  return !parts.some(part => part.toLowerCase() === ".git" || part.toLowerCase() === ".gitmodules");
 }
 
 async function githubRequest(env, token, path, options = {}) {
@@ -345,7 +347,15 @@ export default {
         manifest = JSON.parse(atob(existing.content.replace(/\n/g, "")));
       } catch {}
       manifest = manifest.filter(item => item.slug !== slug);
-      manifest.push({name, slug, description, thumbnail:thumbnailPath, url:"projects/" + slug + "/"});
+      manifest.push({
+        name,
+        slug,
+        description,
+        thumbnail:thumbnailPath,
+        url:"projects/" + slug + "/",
+        files:paths.map(relative => String(relative).replace(/^\/+/, "")),
+        fileCount:files.length
+      });
       await putFile(
         env,
         session.token,

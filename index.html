@@ -139,6 +139,10 @@
         <div class="field" style="margin-top:12px"><label for="projectDescription">Project description</label><textarea id="projectDescription" name="description" required placeholder="Describe the problem, tools, approach and key result..." style="min-height:90px"></textarea></div>
         <div class="field" style="margin-top:12px"><label for="projectThumbnail">Project thumbnail</label><input id="projectThumbnail" name="thumbnail" type="file" accept="image/*" required></div>
         <div class="field" style="margin-top:12px"><label for="projectFolder">Project folder</label><input id="projectFolder" name="folder" type="file" webkitdirectory multiple required></div>
+        <div id="projectFilePreview" style="display:none;margin-top:10px">
+          <b>Selected files</b>
+          <ul id="projectFileList" style="margin:6px 0 0;padding-left:20px;color:var(--muted);max-height:180px;overflow:auto"></ul>
+        </div>
         <button class="btn" type="submit" style="margin-top:12px">Upload project folder</button>
       </form>
       <p id="projectUploadStatus" role="status" aria-live="polite" style="color:var(--accent);margin:12px 0 0"></p>
@@ -296,12 +300,25 @@
       visibleProjects.forEach(project=>{
         const article=document.createElement('article');
         article.className='panel project project-card';
-        article.innerHTML='<img class="project-thumbnail" alt=""><div class="project-body"><h3></h3><p class="project-description"></p><div class="actions"><a class="btn secondary" target="_blank" rel="noopener noreferrer">Open project</a></div></div>';
+        article.innerHTML='<img class="project-thumbnail" alt=""><div class="project-body"><h3></h3><p class="project-description"></p><p class="project-file-count"></p><details class="project-files"><summary>Uploaded files</summary><ul></ul></details><div class="actions"><a class="btn secondary" target="_blank" rel="noopener noreferrer">Open project</a></div></div>';
         const thumbnail=article.querySelector('.project-thumbnail');
         thumbnail.src=project.thumbnail || '';
         thumbnail.alt=(project.name || 'Project') + ' thumbnail';
         article.querySelector('h3').textContent=project.name;
         article.querySelector('.project-description').textContent=project.description || 'No description provided.';
+        const uploadedFiles=Array.isArray(project.files)?project.files:[];
+        article.querySelector('.project-file-count').textContent=(project.fileCount || uploadedFiles.length)+' uploaded file'+((project.fileCount || uploadedFiles.length)===1?'':'s');
+        const fileList=article.querySelector('.project-files ul');
+        uploadedFiles.forEach(path=>{
+          const li=document.createElement('li');
+          const link=document.createElement('a');
+          link.textContent=path;
+          link.href=(project.url.replace(/\/?$/,'/') + encodeURI(path)).replace(/#/g,'%23');
+          link.target='_blank';
+          link.rel='noopener noreferrer';
+          li.appendChild(link);
+          fileList.appendChild(li);
+        });
         const link=article.querySelector('a');
         link.href=project.url;
         if(isOwner){
@@ -327,6 +344,20 @@
   document.getElementById('showAllProjects').addEventListener('click',()=>{
     showAllProjects=!showAllProjects;
     loadProjects();
+  });
+
+  document.getElementById('projectFolder').addEventListener('change',event=>{
+    const files=event.currentTarget.files;
+    const preview=document.getElementById('projectFilePreview');
+    const list=document.getElementById('projectFileList');
+    list.innerHTML='';
+    if(!files.length){preview.style.display='none';return;}
+    preview.style.display='block';
+    Array.from(files).forEach(file=>{
+      const li=document.createElement('li');
+      li.textContent=file.webkitRelativePath || file.name;
+      list.appendChild(li);
+    });
   });
 
   document.getElementById('projectUploadForm').addEventListener('submit',async event=>{
