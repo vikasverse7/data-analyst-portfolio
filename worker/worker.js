@@ -158,7 +158,7 @@ export default {
       const redirect = "https://github.com/login/oauth/authorize?" + new URLSearchParams({
         client_id: env.GITHUB_CLIENT_ID,
         redirect_uri: url.origin + "/auth/callback",
-        scope: "repo",
+        scope: "public_repo",
         state
       });
       return new Response(null, {
