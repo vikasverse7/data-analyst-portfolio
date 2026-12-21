@@ -193,10 +193,20 @@ async function deleteFile(env, token, path, message) {
 }
 
 async function deleteProjectFiles(env, token, slug) {
+  const branchRef = await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/git/ref/heads/" + encodeURIComponent(env.GITHUB_BRANCH)
+  );
+  const commit = await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/git/commits/" + branchRef.object.sha
+  );
   const tree = await githubRequest(
     env,
     token,
-    "repos/" + env.GITHUB_REPOSITORY + "/git/trees/" + encodeURIComponent(env.GITHUB_BRANCH) + "?recursive=1"
+    "repos/" + env.GITHUB_REPOSITORY + "/git/trees/" + commit.tree.sha + "?recursive=1"
   );
   const prefix = "projects/" + slug + "/";
   const files = (tree.tree || []).filter(item => item.type === "blob" && item.path.startsWith(prefix));
@@ -369,10 +379,16 @@ export default {
     if (url.pathname === "/api/projects" && request.method === "DELETE") {
       const session = await requireOwner(request, env);
       if (!session) return json({error:"Owner authentication required"}, 403, cors);
-      const body = await request.json();
+      let body;
+      try { body = await request.json(); }
+      catch { return json({error:"Invalid JSON request"}, 400, cors); }
       const slug = String(body.slug || "").trim();
       if (!slug || !/^[a-z0-9-]+$/.test(slug)) return json({error:"Valid project slug required"}, 400, cors);
-      await deleteProjectFiles(env, session.token, slug);
+      try {
+        await deleteProjectFiles(env, session.token, slug);
+      } catch (error) {
+        return json({error:"Project delete failed: " + error.message}, 500, cors);
+      }
 
       let manifest = [];
       try {
@@ -384,13 +400,17 @@ export default {
         manifest = JSON.parse(atob(existing.content.replace(/\n/g, "")));
       } catch {}
       manifest = manifest.filter(item => item.slug !== slug);
-      await putFile(
-        env,
-        session.token,
-        "projects.json",
-        encoder.encode(JSON.stringify(manifest, null, 2) + "\n"),
-        "Remove project " + slug
-      );
+      try {
+        await putFile(
+          env,
+          session.token,
+          "projects.json",
+          encoder.encode(JSON.stringify(manifest, null, 2) + "\n"),
+          "Remove project " + slug
+        );
+      } catch (error) {
+        return json({error:"Project files deleted, but manifest update failed: " + error.message}, 500, cors);
+      }
       return json({ok:true, slug}, 200, cors);
     }
 

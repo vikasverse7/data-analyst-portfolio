@@ -329,7 +329,11 @@
           deleteButton.addEventListener('click',async ()=>{
             if(!confirm('Delete "' + project.name + '" and all of its uploaded files?'))return;
             const response=await fetch(WORKER_URL + '/api/projects',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({slug:project.slug}),credentials:'include'});
-            if(!response.ok){alert('Project deletion failed.');return;}
+            if(!response.ok){
+              const text=await response.text();
+              alert('Project deletion failed: ' + text);
+              return;
+            }
             loadProjects();
           });
           article.querySelector('.actions').appendChild(deleteButton);
