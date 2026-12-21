@@ -121,9 +121,20 @@
       <div><div class="eyebrow">Selected work</div><h2>Featured projects</h2></div>
       <div class="section-note">My published projects will appear here. No sample projects are currently displayed.</div>
     </div>
-    <div class="panel">
-      <h3>Projects coming soon</h3>
-      <p style="color:var(--muted);margin-bottom:0">New project folders and case studies will be listed here after they are reviewed and published.</p>
+    <div id="projectGrid" class="projects"></div>
+    <p id="projectsStatus" style="color:var(--muted)">Checking for published projects…</p>
+    <div class="panel" id="projectOwnerPanel" hidden style="margin-top:24px">
+      <h3>Owner project upload</h3>
+      <p style="color:var(--muted)">Choose a project folder. It will be published under <strong>projects/&lt;project-name&gt;/</strong> in the portfolio repository.</p>
+      <form id="projectUploadForm">
+        <div class="field"><label for="projectName">Project name</label><input id="projectName" name="name" required placeholder="My analytics project"></div>
+        <div class="field" style="margin-top:12px"><label for="projectFolder">Project folder</label><input id="projectFolder" name="folder" type="file" webkitdirectory multiple required></div>
+        <button class="btn" type="submit" style="margin-top:12px">Upload project folder</button>
+      </form>
+      <p id="projectUploadStatus" role="status" aria-live="polite" style="color:var(--accent);margin:12px 0 0"></p>
+    </div>
+    <div class="panel" id="projectOwnerLogin" hidden style="margin-top:24px">
+      <a class="btn secondary" href="https://spring-dust-5c82.vikasg16777.workers.dev/auth/login" target="_blank" rel="noopener noreferrer">Owner sign in with GitHub</a>
     </div>
   </section>
   <!-- CREDENTIALS: Education details and certificate cards with image thumbnails/PDF links. -->
@@ -216,6 +227,8 @@
 
   const resumeOwnerPanel = document.getElementById('resumeOwnerPanel');
   const resumeOwnerLogin = document.getElementById('resumeOwnerLogin');
+  const projectOwnerPanel = document.getElementById('projectOwnerPanel');
+  const projectOwnerLogin = document.getElementById('projectOwnerLogin');
   async function checkResumeOwner(){
     try{
       const response = await fetch(WORKER_URL + '/api/session', {credentials:'include'});
@@ -225,14 +238,71 @@
       if(session.owner === true || login === 'vikasverse7'){
         resumeOwnerPanel.hidden=false;
         resumeOwnerLogin.hidden=true;
+        projectOwnerPanel.hidden=false;
+        projectOwnerLogin.hidden=true;
       } else {
         resumeOwnerLogin.hidden=false;
+        projectOwnerLogin.hidden=false;
       }
     }catch{
       resumeOwnerLogin.hidden=false;
+      projectOwnerLogin.hidden=false;
     }
   }
   checkResumeOwner();
+
+  // PUBLIC PROJECTS: projects.json is updated by the owner upload Worker.
+  async function loadProjects(){
+    const grid=document.getElementById('projectGrid');
+    const status=document.getElementById('projectsStatus');
+    try{
+      const response=await fetch('projects.json', {cache:'no-store'});
+      if(!response.ok) throw new Error('No manifest');
+      const projects=await response.json();
+      grid.innerHTML='';
+      if(!projects.length){status.textContent='No projects have been published yet.';return;}
+      status.hidden=true;
+      projects.forEach(project=>{
+        const article=document.createElement('article');
+        article.className='panel project';
+        article.innerHTML='<div class="project-body"><h3></h3><p>Published project</p><div class="actions"><a class="btn secondary" target="_blank" rel="noopener noreferrer">Open project</a></div></div>';
+        article.querySelector('h3').textContent=project.name;
+        const link=article.querySelector('a');
+        link.href=project.url;
+        grid.appendChild(article);
+      });
+    }catch{
+      status.textContent='No projects have been published yet.';
+    }
+  }
+  loadProjects();
+
+  document.getElementById('projectUploadForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const name=document.getElementById('projectName').value.trim();
+    const files=document.getElementById('projectFolder').files;
+    const status=document.getElementById('projectUploadStatus');
+    if(!name || !files.length){status.textContent='Enter a name and select a project folder.';return;}
+    const formData=new FormData();
+    formData.append('name',name);
+    const rootPrefix=files[0].webkitRelativePath.split('/')[0] + '/';
+    for(const file of files){
+      const relative=file.webkitRelativePath.startsWith(rootPrefix)
+        ? file.webkitRelativePath.slice(rootPrefix.length)
+        : file.webkitRelativePath;
+      formData.append('paths',relative);
+      formData.append('files',file,file.name);
+    }
+    status.textContent='Uploading project…';
+    try{
+      const response=await fetch(WORKER_URL + '/api/projects/upload',{method:'POST',body:formData,credentials:'include'});
+      if(!response.ok){const text=await response.text();throw new Error(text || 'Upload failed');}
+      status.textContent='Project uploaded. GitHub Pages may take a moment to publish.';
+      setTimeout(loadProjects,5000);
+    }catch(error){
+      status.textContent='Upload failed: ' + (error.message || 'Please try again.');
+    }
+  });
 
   document.getElementById('resumeUploadForm').addEventListener('submit',async event=>{
     event.preventDefault();

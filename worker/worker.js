@@ -1,0 +1,283 @@
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+function json(body, status = 200, headers = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {"content-type": "application/json", ...headers}
+  });
+}
+
+function corsHeaders(origin) {
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-credentials": "true",
+    "access-control-allow-methods": "GET,POST,OPTIONS",
+    "access-control-allow-headers": "content-type"
+  };
+}
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  bytes.forEach(byte => binary += String.fromCharCode(byte));
+  return btoa(binary);
+}
+
+function base64ToBytes(value) {
+  const binary = atob(value);
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+
+async function deriveKey(secret, usage) {
+  const material = await crypto.subtle.importKey(
+    "raw", encoder.encode(secret), "PBKDF2", false, ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt:encoder.encode("portfolio-" + usage), iterations:100000, hash:"SHA-256"},
+    material,
+    {name:"AES-GCM", length:256},
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+
+async function encryptJSON(secret, value) {
+  const key = await deriveKey(secret, "session");
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = await crypto.subtle.encrypt(
+    {name:"AES-GCM", iv},
+    key,
+    encoder.encode(JSON.stringify(value))
+  );
+  return bytesToBase64(iv) + "." + bytesToBase64(new Uint8Array(encrypted));
+}
+
+async function decryptJSON(secret, value) {
+  const [ivText, encryptedText] = value.split(".");
+  if (!ivText || !encryptedText) throw new Error("Invalid session");
+  const key = await deriveKey(secret, "session");
+  const decrypted = await crypto.subtle.decrypt(
+    {name:"AES-GCM", iv:base64ToBytes(ivText)},
+    key,
+    base64ToBytes(encryptedText)
+  );
+  return JSON.parse(decoder.decode(decrypted));
+}
+
+function cookies(request) {
+  return Object.fromEntries(
+    (request.headers.get("cookie") || "").split(";")
+      .map(part => part.trim().split("="))
+      .filter(part => part.length === 2)
+      .map(([name, value]) => [name, decodeURIComponent(value)])
+  );
+}
+
+function randomState() {
+  return bytesToBase64(crypto.getRandomValues(new Uint8Array(24)))
+    .replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+}
+
+function validatePath(path) {
+  return path && !path.includes("\\") && path.split("/").every(part =>
+    part && part !== "." && part !== ".." && !part.startsWith(".")
+  );
+}
+
+async function githubRequest(env, token, path, options = {}) {
+  const response = await fetch("https://api.github.com/" + path, {
+    ...options,
+    headers: {
+      "authorization": "Bearer " + token,
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "user-agent": "Vikas-Portfolio-Worker",
+      ...(options.headers || {})
+    }
+  });
+  if (!response.ok) {
+    throw new Error("GitHub API " + response.status + ": " + await response.text());
+  }
+  return response.status === 204 ? null : response.json();
+}
+
+async function getSession(request, env) {
+  const sessionCookie = cookies(request).portfolio_session;
+  if (!sessionCookie) return null;
+  try {
+    return await decryptJSON(env.GITHUB_CLIENT_SECRET, sessionCookie);
+  } catch {
+    return null;
+  }
+}
+
+async function requireOwner(request, env) {
+  const session = await getSession(request, env);
+  if (!session?.token || session.login !== env.GITHUB_OWNER) return null;
+  return session;
+}
+
+async function putFile(env, token, path, bytes, message) {
+  let sha;
+  try {
+    const existing = await githubRequest(
+      env,
+      token,
+      "repos/" + env.GITHUB_REPOSITORY + "/contents/" + encodeURIComponent(path).replaceAll("%2F", "/") + "?ref=" + encodeURIComponent(env.GITHUB_BRANCH)
+    );
+    sha = existing.sha;
+  } catch {}
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  const body = {message, content:btoa(binary), branch:env.GITHUB_BRANCH};
+  if (sha) body.sha = sha;
+  await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/contents/" + encodeURIComponent(path).replaceAll("%2F", "/"),
+    {method:"PUT", headers:{"content-type":"application/json"}, body:JSON.stringify(body)}
+  );
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get("origin") || "";
+    const allowedOrigin = env.PORTFOLIO_ORIGIN;
+    const isAllowed = origin === allowedOrigin;
+    const cors = isAllowed ? corsHeaders(origin) : corsHeaders(allowedOrigin);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, {status:204, headers:cors});
+    }
+
+    if (url.pathname === "/auth/login") {
+      const state = randomState();
+      const redirect = "https://github.com/login/oauth/authorize?" + new URLSearchParams({
+        client_id: env.GITHUB_CLIENT_ID,
+        redirect_uri: url.origin + "/auth/callback",
+        scope: "repo",
+        state
+      });
+      return new Response(null, {
+        status:302,
+        headers: {
+          location:redirect,
+          "set-cookie": "oauth_state=" + encodeURIComponent(state) + "; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=600"
+        }
+      });
+    }
+
+    if (url.pathname === "/auth/callback") {
+      const state = url.searchParams.get("state");
+      const code = url.searchParams.get("code");
+      const expectedState = cookies(request).oauth_state;
+      if (!code || !state || state !== expectedState) {
+        return new Response("OAuth state validation failed", {status:400});
+      }
+      const tokenResponse = await fetch("https://github.com/login/oauth/access_token", {
+        method:"POST",
+        headers:{"accept":"application/json","content-type":"application/json"},
+        body:JSON.stringify({client_id:env.GITHUB_CLIENT_ID, client_secret:env.GITHUB_CLIENT_SECRET, code})
+      });
+      const tokenData = await tokenResponse.json();
+      if (!tokenData.access_token) return new Response("GitHub OAuth failed", {status:401});
+      const user = await githubRequest(env, tokenData.access_token, "user");
+      const session = await encryptJSON(env.GITHUB_CLIENT_SECRET, {
+        token:tokenData.access_token,
+        login:user.login,
+        createdAt:Date.now()
+      });
+      return new Response(null, {
+        status:302,
+        headers:{
+          location:env.PORTFOLIO_ORIGIN + "/data-analyst-portfolio/",
+          "set-cookie":
+            "portfolio_session=" + encodeURIComponent(session) +
+            "; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=28800"
+        }
+      });
+    }
+
+    if (url.pathname === "/auth/logout") {
+      return new Response(null, {
+        status:302,
+        headers:{
+          location:env.PORTFOLIO_ORIGIN + "/data-analyst-portfolio/",
+          "set-cookie":"portfolio_session=; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=0"
+        }
+      });
+    }
+
+    if (url.pathname === "/api/session") {
+      const session = await getSession(request, env);
+      return json({
+        login:session?.login || null,
+        owner:session?.login === env.GITHUB_OWNER
+      }, 200, cors);
+    }
+
+    if (url.pathname === "/api/resume/upload" && request.method === "POST") {
+      const session = await requireOwner(request, env);
+      if (!session) return json({error:"Owner authentication required"}, 403, cors);
+      const form = await request.formData();
+      const file = form.get("resume");
+      if (!(file instanceof File) || file.size === 0) return json({error:"PDF resume required"}, 400, cors);
+      if (file.type && file.type !== "application/pdf") return json({error:"Resume must be a PDF"}, 400, cors);
+      await putFile(env, session.token, "resume.pdf", new Uint8Array(await file.arrayBuffer()), "Update portfolio resume");
+      return json({ok:true, path:"resume.pdf"}, 200, cors);
+    }
+
+    if (url.pathname === "/api/projects/upload" && request.method === "POST") {
+      const session = await requireOwner(request, env);
+      if (!session) return json({error:"Owner authentication required"}, 403, cors);
+      const form = await request.formData();
+      const name = String(form.get("name") || "").trim();
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      if (!slug) return json({error:"Project name required"}, 400, cors);
+      const files = form.getAll("files");
+      const paths = form.getAll("paths");
+      if (!files.length) return json({error:"Project files required"}, 400, cors);
+      for (let i = 0; i < files.length; i++) {
+        const relative = String(paths[i] || files[i].name).replace(/^\/+/, "");
+        if (!validatePath("projects/" + slug + "/" + relative)) {
+          return json({error:"Invalid project path"}, 400, cors);
+        }
+      }
+      for (let i = 0; i < files.length; i++) {
+        const relative = String(paths[i] || files[i].name).replace(/^\/+/, "");
+        await putFile(
+          env,
+          session.token,
+          "projects/" + slug + "/" + relative,
+          new Uint8Array(await files[i].arrayBuffer()),
+          "Upload project " + name
+        );
+      }
+
+      let manifest = [];
+      try {
+        const existing = await githubRequest(
+          env,
+          session.token,
+          "repos/" + env.GITHUB_REPOSITORY + "/contents/projects.json?ref=" + encodeURIComponent(env.GITHUB_BRANCH)
+        );
+        manifest = JSON.parse(atob(existing.content.replace(/\n/g, "")));
+      } catch {}
+      manifest = manifest.filter(item => item.slug !== slug);
+      manifest.push({name, slug, url:"projects/" + slug + "/"});
+      await putFile(
+        env,
+        session.token,
+        "projects.json",
+        encoder.encode(JSON.stringify(manifest, null, 2) + "\n"),
+        "Update project manifest"
+      );
+      return json({ok:true, slug}, 200, cors);
+    }
+
+    return new Response("Not found", {status:404});
+  }
+};

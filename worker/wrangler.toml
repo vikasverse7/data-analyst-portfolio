@@ -1,0 +1,10 @@
+name = "portfolio-owner"
+main = "worker.js"
+compatibility_date = "2025-12-21"
+
+[vars]
+GITHUB_CLIENT_ID = "Ov23liPweq1XcyIwAvY3"
+GITHUB_OWNER = "vikasverse7"
+GITHUB_REPOSITORY = "vikasverse7/data-analyst-portfolio"
+GITHUB_BRANCH = "main"
+PORTFOLIO_ORIGIN = "https://vikasverse7.github.io"
