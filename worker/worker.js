@@ -312,6 +312,9 @@ export default {
       try {
         await deleteFile(env, session.token, "resume.pdf", "Delete portfolio resume");
       } catch (error) {
+        if (error.message.includes("GitHub API 404")) {
+          return json({ok:true, path:"resume.pdf", alreadyMissing:true}, 200, cors);
+        }
         return json({error:"Resume delete failed: " + error.message}, 500, cors);
       }
       return json({ok:true, path:"resume.pdf"}, 200, cors);

@@ -422,8 +422,11 @@
     status.textContent='Deleting resume…';
     try{
       const response=await fetch(WORKER_URL + '/api/resume',{method:'DELETE',credentials:'include'});
-      if(!response.ok){const text=await response.text();throw new Error(text || 'Delete failed');}
-      status.textContent='resume.pdf deleted. GitHub Pages may take a moment to update.';
+      const resultText=await response.text();
+      if(!response.ok){throw new Error(resultText || 'Delete failed');}
+      let result;
+      try{result=JSON.parse(resultText);}catch{}
+      status.textContent=result?.alreadyMissing?'resume.pdf was already absent.':'resume.pdf deleted. GitHub Pages may take a moment to update.';
       resumeDownload.hidden=true;
       resumeStatus.textContent='No resume.pdf has been published yet.';
       refreshResumeAvailability();
