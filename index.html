@@ -94,7 +94,12 @@
     <nav id="mainNav" aria-label="Main navigation">
       <a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#credentials">Credentials</a><a href="#resume">Resume</a><a href="#contact">Contact</a>
     </nav>
-    <div class="nav-tools"><button class="icon-btn" id="themeToggle" aria-label="Switch color theme" title="Switch theme">☾</button><button class="icon-btn menu-btn" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button></div>
+    <div class="nav-tools">
+      <a class="btn secondary" id="globalOwnerLogin" href="https://spring-dust-5c82.vikasg16777.workers.dev/auth/login" style="padding:8px 12px">Sign in with GitHub</a>
+      <button class="btn" id="globalOwnerStatus" type="button" hidden style="padding:8px 12px">Owner signed in</button>
+      <button class="icon-btn" id="themeToggle" aria-label="Switch color theme" title="Switch theme">☾</button>
+      <button class="icon-btn menu-btn" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    </div>
   </div>
 </header>
 <main id="top" class="shell">
@@ -136,9 +141,6 @@
         <button class="btn" type="submit" style="margin-top:12px">Upload project folder</button>
       </form>
       <p id="projectUploadStatus" role="status" aria-live="polite" style="color:var(--accent);margin:12px 0 0"></p>
-    </div>
-    <div class="panel" id="projectOwnerLogin" hidden style="margin-top:24px">
-      <a class="btn secondary" href="https://spring-dust-5c82.vikasg16777.workers.dev/auth/login">Owner sign in with GitHub</a>
     </div>
   </section>
   <!-- CREDENTIALS: Education details and certificate cards with image thumbnails/PDF links. -->
@@ -187,9 +189,6 @@
         <p id="resumeSingleEntryNote" style="color:var(--muted);margin-top:12px" hidden>A resume is already published. Delete it before uploading another one.</p>
         <button class="btn secondary" id="deleteResumeButton" type="button" style="margin-top:12px">Delete resume.pdf</button>
         <p id="resumeUploadStatus" role="status" aria-live="polite" style="color:var(--accent);margin:12px 0 0"></p>
-      </div>
-      <div id="resumeOwnerLogin" hidden style="margin-top:24px;border-top:1px solid var(--line);padding-top:22px">
-        <a class="btn secondary" id="resumeOwnerLoginLink" href="https://spring-dust-5c82.vikasg16777.workers.dev/auth/login">Owner sign in with GitHub</a>
       </div>
     </div>
   </section>
@@ -246,9 +245,9 @@
   refreshResumeAvailability();
 
   const resumeOwnerPanel = document.getElementById('resumeOwnerPanel');
-  const resumeOwnerLogin = document.getElementById('resumeOwnerLogin');
   const projectOwnerPanel = document.getElementById('projectOwnerPanel');
-  const projectOwnerLogin = document.getElementById('projectOwnerLogin');
+  const globalOwnerLogin = document.getElementById('globalOwnerLogin');
+  const globalOwnerStatus = document.getElementById('globalOwnerStatus');
   async function checkResumeOwner(){
     try{
       const response = await fetch(WORKER_URL + '/api/session', {credentials:'include'});
@@ -258,19 +257,19 @@
       if(session.owner === true || login === 'vikasverse7'){
         isOwner=true;
         resumeOwnerPanel.hidden=false;
-        resumeOwnerLogin.hidden=true;
         projectOwnerPanel.hidden=false;
-        projectOwnerLogin.hidden=true;
+        globalOwnerLogin.hidden=true;
+        globalOwnerStatus.hidden=false;
         loadProjects();
       } else {
         isOwner=false;
-        resumeOwnerLogin.hidden=false;
-        projectOwnerLogin.hidden=false;
+        globalOwnerLogin.hidden=false;
+        globalOwnerStatus.hidden=true;
       }
     }catch{
       isOwner=false;
-      resumeOwnerLogin.hidden=false;
-      projectOwnerLogin.hidden=false;
+      globalOwnerLogin.hidden=false;
+      globalOwnerStatus.hidden=true;
     }
   }
   checkResumeOwner();
