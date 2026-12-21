@@ -12,7 +12,7 @@ function corsHeaders(origin) {
   return {
     "access-control-allow-origin": origin,
     "access-control-allow-credentials": "true",
-    "access-control-allow-methods": "GET,POST,OPTIONS",
+    "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
     "access-control-allow-headers": "content-type"
   };
 }
@@ -172,6 +172,37 @@ async function putFile(env, token, path, bytes, message) {
   );
 }
 
+async function deleteFile(env, token, path, message) {
+  const existing = await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/contents/" + encodeURIComponent(path).replaceAll("%2F", "/") + "?ref=" + encodeURIComponent(env.GITHUB_BRANCH)
+  );
+  await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/contents/" + encodeURIComponent(path).replaceAll("%2F", "/"),
+    {method:"DELETE", headers:{"content-type":"application/json"}, body:JSON.stringify({
+      message,
+      sha:existing.sha,
+      branch:env.GITHUB_BRANCH
+    })}
+  );
+}
+
+async function deleteProjectFiles(env, token, slug) {
+  const tree = await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/git/trees/" + encodeURIComponent(env.GITHUB_BRANCH) + "?recursive=1"
+  );
+  const prefix = "projects/" + slug + "/";
+  const files = (tree.tree || []).filter(item => item.type === "blob" && item.path.startsWith(prefix));
+  for (const file of files) {
+    await deleteFile(env, token, file.path, "Delete project " + slug);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -259,6 +290,13 @@ export default {
       return json({ok:true, path:"resume.pdf"}, 200, cors);
     }
 
+    if (url.pathname === "/api/resume" && request.method === "DELETE") {
+      const session = await requireOwner(request, env);
+      if (!session) return json({error:"Owner authentication required"}, 403, cors);
+      await deleteFile(env, session.token, "resume.pdf", "Delete portfolio resume");
+      return json({ok:true, path:"resume.pdf"}, 200, cors);
+    }
+
     if (url.pathname === "/api/projects/upload" && request.method === "POST") {
       const session = await requireOwner(request, env);
       if (!session) return json({error:"Owner authentication required"}, 403, cors);
@@ -303,6 +341,34 @@ export default {
         "projects.json",
         encoder.encode(JSON.stringify(manifest, null, 2) + "\n"),
         "Update project manifest"
+      );
+      return json({ok:true, slug}, 200, cors);
+    }
+
+    if (url.pathname === "/api/projects" && request.method === "DELETE") {
+      const session = await requireOwner(request, env);
+      if (!session) return json({error:"Owner authentication required"}, 403, cors);
+      const body = await request.json();
+      const slug = String(body.slug || "").trim();
+      if (!slug || !/^[a-z0-9-]+$/.test(slug)) return json({error:"Valid project slug required"}, 400, cors);
+      await deleteProjectFiles(env, session.token, slug);
+
+      let manifest = [];
+      try {
+        const existing = await githubRequest(
+          env,
+          session.token,
+          "repos/" + env.GITHUB_REPOSITORY + "/contents/projects.json?ref=" + encodeURIComponent(env.GITHUB_BRANCH)
+        );
+        manifest = JSON.parse(atob(existing.content.replace(/\n/g, "")));
+      } catch {}
+      manifest = manifest.filter(item => item.slug !== slug);
+      await putFile(
+        env,
+        session.token,
+        "projects.json",
+        encoder.encode(JSON.stringify(manifest, null, 2) + "\n"),
+        "Remove project " + slug
       );
       return json({ok:true, slug}, 200, cors);
     }

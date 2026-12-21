@@ -178,6 +178,7 @@
           <div class="field"><label for="resumeFile">Resume PDF</label><input id="resumeFile" name="resume" type="file" accept=".pdf,application/pdf" required></div>
           <button class="btn" type="submit" style="margin-top:12px">Upload and update resume</button>
         </form>
+        <button class="btn secondary" id="deleteResumeButton" type="button" style="margin-top:12px">Delete resume.pdf</button>
         <p id="resumeUploadStatus" role="status" aria-live="polite" style="color:var(--accent);margin:12px 0 0"></p>
       </div>
       <div id="resumeOwnerLogin" hidden style="margin-top:24px;border-top:1px solid var(--line);padding-top:22px">
@@ -269,6 +270,21 @@
         article.querySelector('h3').textContent=project.name;
         const link=article.querySelector('a');
         link.href=project.url;
+        fetch(WORKER_URL + '/api/session', {credentials:'include'}).then(response=>response.json()).then(session=>{
+          if(session.owner){
+            const deleteButton=document.createElement('button');
+            deleteButton.className='btn secondary';
+            deleteButton.type='button';
+            deleteButton.textContent='Delete project';
+            deleteButton.addEventListener('click',async ()=>{
+              if(!confirm('Delete "' + project.name + '" and all of its uploaded files?'))return;
+              const response=await fetch(WORKER_URL + '/api/projects',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({slug:project.slug}),credentials:'include'});
+              if(!response.ok){alert('Project deletion failed.');return;}
+              loadProjects();
+            });
+            article.querySelector('.actions').appendChild(deleteButton);
+          }
+        }).catch(()=>{});
         grid.appendChild(article);
       });
     }catch{
@@ -322,6 +338,19 @@
     }catch(error){
       status.textContent='Upload failed: ' + (error.message || 'Please try again.');
     }
+  });
+
+  document.getElementById('deleteResumeButton').addEventListener('click',async ()=>{
+    if(!confirm('Delete resume.pdf from the portfolio repository?'))return;
+    const status=document.getElementById('resumeUploadStatus');
+    status.textContent='Deleting resume…';
+    try{
+      const response=await fetch(WORKER_URL + '/api/resume',{method:'DELETE',credentials:'include'});
+      if(!response.ok){const text=await response.text();throw new Error(text || 'Delete failed');}
+      status.textContent='resume.pdf deleted. GitHub Pages may take a moment to update.';
+      resumeDownload.hidden=true;
+      resumeStatus.textContent='No resume.pdf has been published yet.';
+    }catch(error){status.textContent='Delete failed: ' + (error.message || 'Please try again.');}
   });
 
   // THEME: Dark is the default; "light" is respected from localStorage. The toggle saves the choice.
