@@ -282,6 +282,10 @@ export default {
     if (url.pathname === "/api/resume/upload" && request.method === "POST") {
       const session = await requireOwner(request, env);
       if (!session) return json({error:"Owner authentication required"}, 403, cors);
+      try {
+        await githubRequest(env, session.token, "repos/" + env.GITHUB_REPOSITORY + "/contents/resume.pdf?ref=" + encodeURIComponent(env.GITHUB_BRANCH));
+        return json({error:"A resume already exists. Delete it before uploading another resume."}, 409, cors);
+      } catch {}
       const form = await request.formData();
       const file = form.get("resume");
       if (!(file instanceof File) || file.size === 0) return json({error:"PDF resume required"}, 400, cors);
@@ -302,8 +306,12 @@ export default {
       if (!session) return json({error:"Owner authentication required"}, 403, cors);
       const form = await request.formData();
       const name = String(form.get("name") || "").trim();
+      const description = String(form.get("description") || "").trim();
+      const thumbnail = form.get("thumbnail");
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       if (!slug) return json({error:"Project name required"}, 400, cors);
+      if (!description) return json({error:"Project description required"}, 400, cors);
+      if (!(thumbnail instanceof File) || !thumbnail.type.startsWith("image/")) return json({error:"Project thumbnail image required"}, 400, cors);
       const files = form.getAll("files");
       const paths = form.getAll("paths");
       if (!files.length) return json({error:"Project files required"}, 400, cors);
@@ -323,6 +331,9 @@ export default {
           "Upload project " + name
         );
       }
+      const thumbnailExtension = (thumbnail.name.match(/\.[a-z0-9]+$/i)?.[0] || ".jpg").toLowerCase();
+      const thumbnailPath = "projects/" + slug + "/thumbnail" + thumbnailExtension;
+      await putFile(env, session.token, thumbnailPath, new Uint8Array(await thumbnail.arrayBuffer()), "Upload thumbnail for " + name);
 
       let manifest = [];
       try {
@@ -334,7 +345,7 @@ export default {
         manifest = JSON.parse(atob(existing.content.replace(/\n/g, "")));
       } catch {}
       manifest = manifest.filter(item => item.slug !== slug);
-      manifest.push({name, slug, url:"projects/" + slug + "/"});
+      manifest.push({name, slug, description, thumbnail:thumbnailPath, url:"projects/" + slug + "/"});
       await putFile(
         env,
         session.token,

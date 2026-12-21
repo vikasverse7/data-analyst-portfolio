@@ -71,6 +71,7 @@
     .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}.stat{padding:19px;background:var(--paper);border:1px solid var(--line);border-radius:14px;text-align:center}.stat strong{display:block;font-size:28px;line-height:1.2;color:var(--accent)}.stat span{font-size:12px;color:var(--muted)}
     .filters{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 17px}.filter-btn{padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
     .projects{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.project{overflow:hidden;padding:0;transition:transform .2s,box-shadow .2s}.project:hover{transform:translateY(-4px);box-shadow:var(--shadow)}.project[hidden]{display:none}
+    .project.project-card{display:grid;grid-template-columns:minmax(140px,.7fr) 1.3fr;align-items:stretch}.project-thumbnail{width:100%;height:100%;min-height:220px;object-fit:cover;background:var(--bg)}.project-card .project-body{min-width:0}.project-description{color:var(--muted)!important}
     .project-top{min-height:145px;padding:22px;background:linear-gradient(135deg,#eaf0ff,#f7f9fc);display:flex;align-items:end;color:#2449a4}.project:nth-child(2) .project-top{background:linear-gradient(135deg,#e8f7f1,#f5fbf8);color:#176b4b}.project:nth-child(3) .project-top{background:linear-gradient(135deg,#fff0e6,#fff9f4);color:#96511d}
     [data-theme="dark"] .project-top{background:linear-gradient(135deg,#263653,#202a3b);color:#b9ccff}[data-theme="dark"] .project:nth-child(2) .project-top{background:linear-gradient(135deg,#203d36,#1c2d2a);color:#9fe0c3}[data-theme="dark"] .project:nth-child(3) .project-top{background:linear-gradient(135deg,#493324,#30251f);color:#ffc28e}
     .project-top .label{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:850}.project-body{padding:22px}.project h3{margin:0 0 8px;font-size:19px}.project p{color:var(--muted);margin:0 0 15px;font-size:13px}.project-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:11px;font-weight:700}.project-meta span{border:1px solid var(--line);padding:5px 8px;border-radius:7px}.project .actions{margin-top:18px}
@@ -81,7 +82,7 @@
     .modal{position:fixed;inset:0;z-index:50;background:rgba(5,10,20,.65);display:none;place-items:center;padding:20px}.modal.open{display:grid}.modal-card{width:min(620px,100%);max-height:85vh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 25px 80px rgba(0,0,0,.3)}.modal-head{display:flex;justify-content:space-between;gap:20px;align-items:start}.modal-card p{color:var(--muted)}
     /* SCROLL ANIMATION AND RESPONSIVE MOBILE STYLES */
     .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}.reveal.visible{opacity:1;transform:none}
-    @media(max-width:760px){.hero,.about-grid,.two-col,.projects,.skill-groups,.credentials-grid{grid-template-columns:1fr}.hero{padding-top:52px;gap:28px}.profile-photo-wrap{width:210px;height:210px}.contact-links{grid-template-columns:repeat(2,1fr)}.certificate-card{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.section-head{display:block}.section-note{margin-top:8px}.menu-btn{display:inline-grid;place-items:center}nav{display:none;position:absolute;top:70px;left:0;right:0;padding:18px 22px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}nav.open{display:grid;gap:13px}.nav{gap:10px}}
+    @media(max-width:760px){.hero,.about-grid,.two-col,.projects,.skill-groups,.credentials-grid{grid-template-columns:1fr}.project.project-card{grid-template-columns:1fr}.project-thumbnail{height:220px;min-height:0}.hero{padding-top:52px;gap:28px}.profile-photo-wrap{width:210px;height:210px}.contact-links{grid-template-columns:repeat(2,1fr)}.certificate-card{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.section-head{display:block}.section-note{margin-top:8px}.menu-btn{display:inline-grid;place-items:center}nav{display:none;position:absolute;top:70px;left:0;right:0;padding:18px 22px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}nav.open{display:grid;gap:13px}.nav{gap:10px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
   </style>
 </head>
@@ -122,12 +123,15 @@
       <div class="section-note">My published projects will appear here. No sample projects are currently displayed.</div>
     </div>
     <div id="projectGrid" class="projects"></div>
+    <button id="showAllProjects" class="btn secondary" type="button" hidden style="margin-top:18px">Show all projects</button>
     <p id="projectsStatus" style="color:var(--muted)">Checking for published projects…</p>
     <div class="panel" id="projectOwnerPanel" hidden style="margin-top:24px">
       <h3>Owner project upload</h3>
       <p style="color:var(--muted)">Choose a project folder. It will be published under <strong>projects/&lt;project-name&gt;/</strong> in the portfolio repository.</p>
       <form id="projectUploadForm">
         <div class="field"><label for="projectName">Project name</label><input id="projectName" name="name" required placeholder="My analytics project"></div>
+        <div class="field" style="margin-top:12px"><label for="projectDescription">Project description</label><textarea id="projectDescription" name="description" required placeholder="Describe the problem, tools, approach and key result..." style="min-height:90px"></textarea></div>
+        <div class="field" style="margin-top:12px"><label for="projectThumbnail">Project thumbnail</label><input id="projectThumbnail" name="thumbnail" type="file" accept="image/*" required></div>
         <div class="field" style="margin-top:12px"><label for="projectFolder">Project folder</label><input id="projectFolder" name="folder" type="file" webkitdirectory multiple required></div>
         <button class="btn" type="submit" style="margin-top:12px">Upload project folder</button>
       </form>
@@ -174,10 +178,13 @@
       <div id="resumeOwnerPanel" hidden style="margin-top:24px;border-top:1px solid var(--line);padding-top:22px">
         <h3>Owner resume upload</h3>
         <p style="color:var(--muted)">Upload a PDF to replace <strong>resume.pdf</strong> in <strong>vikasverse7/data-analyst-portfolio</strong> on the <strong>main</strong> branch.</p>
-        <form id="resumeUploadForm">
-          <div class="field"><label for="resumeFile">Resume PDF</label><input id="resumeFile" name="resume" type="file" accept=".pdf,application/pdf" required></div>
-          <button class="btn" type="submit" style="margin-top:12px">Upload and update resume</button>
-        </form>
+        <div id="resumeUploadArea">
+          <form id="resumeUploadForm">
+            <div class="field"><label for="resumeFile">Resume PDF</label><input id="resumeFile" name="resume" type="file" accept=".pdf,application/pdf" required></div>
+            <button class="btn" type="submit" style="margin-top:12px">Upload resume</button>
+          </form>
+        </div>
+        <p id="resumeSingleEntryNote" style="color:var(--muted);margin-top:12px" hidden>A resume is already published. Delete it before uploading another one.</p>
         <button class="btn secondary" id="deleteResumeButton" type="button" style="margin-top:12px">Delete resume.pdf</button>
         <p id="resumeUploadStatus" role="status" aria-live="polite" style="color:var(--accent);margin:12px 0 0"></p>
       </div>
@@ -221,10 +228,22 @@
   // revealed only after the Worker confirms that the signed-in GitHub account is vikasverse7.
   const resumeDownload = document.getElementById('resumeDownload');
   const resumeStatus = document.getElementById('resumeStatus');
-  fetch('resume.pdf', {method:'HEAD'}).then(response=>{
-    if(response.ok){resumeDownload.hidden=false;resumeStatus.textContent='A published resume is available.';}
-    else{resumeStatus.textContent='No resume.pdf has been published yet.';}
-  }).catch(()=>{resumeStatus.textContent='No resume.pdf has been published yet.';});
+  async function refreshResumeAvailability(){
+    let exists=false;
+    try{
+      const response=await fetch('resume.pdf', {method:'HEAD',cache:'no-store'});
+      exists=response.ok;
+    }catch{}
+    resumeDownload.hidden=!exists;
+    resumeStatus.textContent=exists?'A published resume is available.':'No resume.pdf has been published yet.';
+    const uploadArea=document.getElementById('resumeUploadArea');
+    const singleEntryNote=document.getElementById('resumeSingleEntryNote');
+    const deleteButton=document.getElementById('deleteResumeButton');
+    uploadArea.hidden=exists;
+    singleEntryNote.hidden=!exists;
+    deleteButton.hidden=!exists;
+  }
+  refreshResumeAvailability();
 
   const resumeOwnerPanel = document.getElementById('resumeOwnerPanel');
   const resumeOwnerLogin = document.getElementById('resumeOwnerLogin');
@@ -237,15 +256,19 @@
       const session = await response.json();
       const login = session.login || session.user?.login || session.username;
       if(session.owner === true || login === 'vikasverse7'){
+        isOwner=true;
         resumeOwnerPanel.hidden=false;
         resumeOwnerLogin.hidden=true;
         projectOwnerPanel.hidden=false;
         projectOwnerLogin.hidden=true;
+        loadProjects();
       } else {
+        isOwner=false;
         resumeOwnerLogin.hidden=false;
         projectOwnerLogin.hidden=false;
       }
     }catch{
+      isOwner=false;
       resumeOwnerLogin.hidden=false;
       projectOwnerLogin.hidden=false;
     }
@@ -253,38 +276,47 @@
   checkResumeOwner();
 
   // PUBLIC PROJECTS: projects.json is updated by the owner upload Worker.
+  let allProjects=[];
+  let showAllProjects=false;
+  let isOwner=false;
   async function loadProjects(){
     const grid=document.getElementById('projectGrid');
     const status=document.getElementById('projectsStatus');
+    const showAllButton=document.getElementById('showAllProjects');
     try{
       const response=await fetch('projects.json', {cache:'no-store'});
       if(!response.ok) throw new Error('No manifest');
-      const projects=await response.json();
+      allProjects=await response.json();
       grid.innerHTML='';
-      if(!projects.length){status.textContent='No projects have been published yet.';return;}
+      if(!allProjects.length){status.textContent='No projects have been published yet.';showAllButton.hidden=true;return;}
       status.hidden=true;
-      projects.forEach(project=>{
+      showAllButton.hidden=allProjects.length<=2;
+      showAllButton.textContent=showAllProjects?'Show fewer projects':'Show all projects';
+      const visibleProjects=showAllProjects?allProjects:allProjects.slice(0,2);
+      visibleProjects.forEach(project=>{
         const article=document.createElement('article');
-        article.className='panel project';
-        article.innerHTML='<div class="project-body"><h3></h3><p>Published project</p><div class="actions"><a class="btn secondary" target="_blank" rel="noopener noreferrer">Open project</a></div></div>';
+        article.className='panel project project-card';
+        article.innerHTML='<img class="project-thumbnail" alt=""><div class="project-body"><h3></h3><p class="project-description"></p><div class="actions"><a class="btn secondary" target="_blank" rel="noopener noreferrer">Open project</a></div></div>';
+        const thumbnail=article.querySelector('.project-thumbnail');
+        thumbnail.src=project.thumbnail || '';
+        thumbnail.alt=(project.name || 'Project') + ' thumbnail';
         article.querySelector('h3').textContent=project.name;
+        article.querySelector('.project-description').textContent=project.description || 'No description provided.';
         const link=article.querySelector('a');
         link.href=project.url;
-        fetch(WORKER_URL + '/api/session', {credentials:'include'}).then(response=>response.json()).then(session=>{
-          if(session.owner){
-            const deleteButton=document.createElement('button');
-            deleteButton.className='btn secondary';
-            deleteButton.type='button';
-            deleteButton.textContent='Delete project';
-            deleteButton.addEventListener('click',async ()=>{
-              if(!confirm('Delete "' + project.name + '" and all of its uploaded files?'))return;
-              const response=await fetch(WORKER_URL + '/api/projects',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({slug:project.slug}),credentials:'include'});
-              if(!response.ok){alert('Project deletion failed.');return;}
-              loadProjects();
-            });
-            article.querySelector('.actions').appendChild(deleteButton);
-          }
-        }).catch(()=>{});
+        if(isOwner){
+          const deleteButton=document.createElement('button');
+          deleteButton.className='btn secondary';
+          deleteButton.type='button';
+          deleteButton.textContent='Delete project';
+          deleteButton.addEventListener('click',async ()=>{
+            if(!confirm('Delete "' + project.name + '" and all of its uploaded files?'))return;
+            const response=await fetch(WORKER_URL + '/api/projects',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({slug:project.slug}),credentials:'include'});
+            if(!response.ok){alert('Project deletion failed.');return;}
+            loadProjects();
+          });
+          article.querySelector('.actions').appendChild(deleteButton);
+        }
         grid.appendChild(article);
       });
     }catch{
@@ -292,15 +324,23 @@
     }
   }
   loadProjects();
+  document.getElementById('showAllProjects').addEventListener('click',()=>{
+    showAllProjects=!showAllProjects;
+    loadProjects();
+  });
 
   document.getElementById('projectUploadForm').addEventListener('submit',async event=>{
     event.preventDefault();
     const name=document.getElementById('projectName').value.trim();
+    const description=document.getElementById('projectDescription').value.trim();
+    const thumbnail=document.getElementById('projectThumbnail').files[0];
     const files=document.getElementById('projectFolder').files;
     const status=document.getElementById('projectUploadStatus');
-    if(!name || !files.length){status.textContent='Enter a name and select a project folder.';return;}
+    if(!name || !description || !thumbnail || !files.length){status.textContent='Enter a name, description, thumbnail and project folder.';return;}
     const formData=new FormData();
     formData.append('name',name);
+    formData.append('description',description);
+    formData.append('thumbnail',thumbnail,thumbnail.name);
     const rootPrefix=files[0].webkitRelativePath.split('/')[0] + '/';
     for(const file of files){
       const relative=file.webkitRelativePath.startsWith(rootPrefix)
@@ -335,6 +375,7 @@
       if(!response.ok){const text=await response.text();throw new Error(text || 'Upload failed');}
       status.textContent='Resume uploaded and GitHub update requested. It may take a moment to appear on GitHub Pages.';
       fileInput.value='';
+      setTimeout(refreshResumeAvailability,5000);
     }catch(error){
       status.textContent='Upload failed: ' + (error.message || 'Please try again.');
     }
@@ -350,6 +391,7 @@
       status.textContent='resume.pdf deleted. GitHub Pages may take a moment to update.';
       resumeDownload.hidden=true;
       resumeStatus.textContent='No resume.pdf has been published yet.';
+      refreshResumeAvailability();
     }catch(error){status.textContent='Delete failed: ' + (error.message || 'Please try again.');}
   });
 
