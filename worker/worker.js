@@ -78,6 +78,37 @@ function randomState() {
     .replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
+function bytesToBase64Url(bytes) {
+  return bytesToBase64(bytes).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+}
+
+function base64UrlToBytes(value) {
+  const base64 = value.replaceAll("-", "+").replaceAll("_", "/") +
+    "=".repeat((4 - value.length % 4) % 4);
+  return base64ToBytes(base64);
+}
+
+async function signState(secret, value) {
+  const key = await crypto.subtle.importKey(
+    "raw", encoder.encode(secret), {name:"HMAC", hash:"SHA-256"}, false, ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(value));
+  return value + "." + bytesToBase64Url(new Uint8Array(signature));
+}
+
+async function verifySignedState(secret, signedState) {
+  const separator = signedState.lastIndexOf(".");
+  if (separator < 1) return false;
+  const value = signedState.slice(0, separator);
+  const suppliedSignature = signedState.slice(separator + 1);
+  const key = await crypto.subtle.importKey(
+    "raw", encoder.encode(secret), {name:"HMAC", hash:"SHA-256"}, false, ["verify"]
+  );
+  return crypto.subtle.verify(
+    "HMAC", key, base64UrlToBytes(suppliedSignature), encoder.encode(value)
+  );
+}
+
 function validatePath(path) {
   return path && !path.includes("\\") && path.split("/").every(part =>
     part && part !== "." && part !== ".." && !part.startsWith(".")
@@ -154,7 +185,7 @@ export default {
     }
 
     if (url.pathname === "/auth/login") {
-      const state = randomState();
+      const state = await signState(env.GITHUB_CLIENT_SECRET, randomState());
       const redirect = "https://github.com/login/oauth/authorize?" + new URLSearchParams({
         client_id: env.GITHUB_CLIENT_ID,
         redirect_uri: url.origin + "/auth/callback",
@@ -164,8 +195,7 @@ export default {
       return new Response(null, {
         status:302,
         headers: {
-          location:redirect,
-          "set-cookie": "oauth_state=" + encodeURIComponent(state) + "; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=600"
+          location:redirect
         }
       });
     }
@@ -173,8 +203,7 @@ export default {
     if (url.pathname === "/auth/callback") {
       const state = url.searchParams.get("state");
       const code = url.searchParams.get("code");
-      const expectedState = cookies(request).oauth_state;
-      if (!code || !state || state !== expectedState) {
+      if (!code || !state || !(await verifySignedState(env.GITHUB_CLIENT_SECRET, state))) {
         return new Response("OAuth state validation failed", {status:400});
       }
       const tokenResponse = await fetch("https://github.com/login/oauth/access_token", {
