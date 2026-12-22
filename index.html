@@ -652,6 +652,7 @@
       if(!response.ok) throw new Error('Project manifest unavailable');
       allProjects=await response.json();
       if(!Array.isArray(allProjects)) allProjects=[];
+      allProjects=allProjects.filter(project=>Boolean(project.title && project.url && (project.id || project.slug)));
       count.textContent=String(allProjects.length);
       count.dataset.count=String(allProjects.length);
       grid.innerHTML='';
