@@ -133,17 +133,18 @@
     <p id="projectsStatus" style="color:var(--muted)">Checking for published projects…</p>
     <div class="panel" id="projectOwnerPanel" hidden style="margin-top:24px">
       <h3>Owner project upload</h3>
-      <p style="color:var(--muted)">Choose a project folder. It will be published under <strong>projects/&lt;project-name&gt;/</strong> in the portfolio repository.</p>
+      <p style="color:var(--muted)">Use <strong>Choose files</strong> to browse and select individual files. Use <strong>Choose folder</strong> to upload a folder (folder dialogs show folders, not their contents). They will be published under <strong>projects/&lt;project-name&gt;/</strong> in the portfolio repository.</p>
       <form id="projectUploadForm">
         <div class="field"><label for="projectName">Project name</label><input id="projectName" name="name" required placeholder="My analytics project"></div>
         <div class="field" style="margin-top:12px"><label for="projectDescription">Project description</label><textarea id="projectDescription" name="description" required placeholder="Describe the problem, tools, approach and key result..." style="min-height:90px"></textarea></div>
         <div class="field" style="margin-top:12px"><label for="projectThumbnail">Project thumbnail</label><input id="projectThumbnail" name="thumbnail" type="file" accept="image/*" required></div>
-        <div class="field" style="margin-top:12px"><label for="projectFolder">Project folder</label><input id="projectFolder" name="folder" type="file" webkitdirectory multiple required></div>
+        <div class="field" style="margin-top:12px"><label for="projectFiles"><strong>Choose files</strong> (browse individual project files)</label><input id="projectFiles" name="projectFiles" type="file" multiple></div>
+        <div class="field" style="margin-top:12px"><label for="projectFolder"><strong>Choose folder</strong> (browse folders; files appear after the folder is selected)</label><input id="projectFolder" name="folder" type="file" webkitdirectory multiple></div>
         <div id="projectFilePreview" style="display:none;margin-top:10px">
           <b>Selected files</b>
           <ul id="projectFileList" style="margin:6px 0 0;padding-left:20px;color:var(--muted);max-height:180px;overflow:auto"></ul>
         </div>
-        <button class="btn" type="submit" style="margin-top:12px">Upload project folder</button>
+        <button class="btn" type="submit" style="margin-top:12px">Upload project</button>
       </form>
       <p id="projectUploadStatus" role="status" aria-live="polite" style="color:var(--accent);margin:12px 0 0"></p>
     </div>
@@ -350,37 +351,51 @@
     loadProjects();
   });
 
-  document.getElementById('projectFolder').addEventListener('change',event=>{
-    const files=event.currentTarget.files;
+  function updateProjectFilePreview(){
+    const individualFiles=Array.from(document.getElementById('projectFiles').files);
+    const folderFiles=Array.from(document.getElementById('projectFolder').files);
     const preview=document.getElementById('projectFilePreview');
     const list=document.getElementById('projectFileList');
     list.innerHTML='';
+    const files=individualFiles.concat(folderFiles);
     if(!files.length){preview.style.display='none';return;}
     preview.style.display='block';
-    Array.from(files).forEach(file=>{
+    individualFiles.forEach(file=>{
+      const li=document.createElement('li');
+      li.textContent=file.name;
+      list.appendChild(li);
+    });
+    folderFiles.forEach(file=>{
       const li=document.createElement('li');
       li.textContent=file.webkitRelativePath || file.name;
       list.appendChild(li);
     });
-  });
+  }
+  document.getElementById('projectFiles').addEventListener('change',updateProjectFilePreview);
+  document.getElementById('projectFolder').addEventListener('change',updateProjectFilePreview);
 
   document.getElementById('projectUploadForm').addEventListener('submit',async event=>{
     event.preventDefault();
     const name=document.getElementById('projectName').value.trim();
     const description=document.getElementById('projectDescription').value.trim();
     const thumbnail=document.getElementById('projectThumbnail').files[0];
-    const files=document.getElementById('projectFolder').files;
+    const individualFiles=Array.from(document.getElementById('projectFiles').files);
+    const folderFiles=Array.from(document.getElementById('projectFolder').files);
     const status=document.getElementById('projectUploadStatus');
-    if(!name || !description || !thumbnail || !files.length){status.textContent='Enter a name, description, thumbnail and project folder.';return;}
+    if(!name || !description || !thumbnail || (!individualFiles.length && !folderFiles.length)){status.textContent='Enter a name, description, thumbnail and at least one project file or folder.';return;}
     const formData=new FormData();
     formData.append('name',name);
     formData.append('description',description);
     formData.append('thumbnail',thumbnail,thumbnail.name);
-    const rootPrefix=files[0].webkitRelativePath.split('/')[0] + '/';
-    for(const file of files){
-      const relative=file.webkitRelativePath.startsWith(rootPrefix)
+    for(const file of individualFiles){
+      formData.append('paths',file.name);
+      formData.append('files',file,file.name);
+    }
+    const rootPrefix=folderFiles.length ? (folderFiles[0].webkitRelativePath.split('/')[0] + '/') : '';
+    for(const file of folderFiles){
+      const relative=rootPrefix && file.webkitRelativePath.startsWith(rootPrefix)
         ? file.webkitRelativePath.slice(rootPrefix.length)
-        : file.webkitRelativePath;
+        : (file.webkitRelativePath || file.name);
       formData.append('paths',relative);
       formData.append('files',file,file.name);
     }
