@@ -160,7 +160,9 @@
       <div class="section-note">Browse projects and open them through the link provided by the portfolio owner.</div>
     </div>
     <div id="projectGrid" class="projects"></div>
+    <button id="viewMoreProjects" class="btn secondary" type="button" hidden style="margin-top:18px">View more projects</button>
     <p id="projectsStatus" style="color:var(--muted)">Checking for published projects…</p>
+    <p id="projectOwnerSignInNote" class="hint" hidden>Sign in with GitHub using the Owner sign-in button to add or delete projects.</p>
     <div class="panel" id="projectOwnerPanel" hidden style="margin-top:24px">
       <h3>Add project link</h3>
       <form id="projectUploadForm">
@@ -643,6 +645,7 @@
 
   let isOwner=false;
   let allProjects=[];
+  let showAllProjects=false;
   async function loadProjects(){
     const grid=document.getElementById('projectGrid');
     const status=document.getElementById('projectsStatus');
@@ -661,7 +664,11 @@
         return;
       }
       status.hidden=true;
-      allProjects.forEach(project=>{
+      const visibleProjects=showAllProjects?allProjects:allProjects.slice(0,2);
+      const viewMore=document.getElementById('viewMoreProjects');
+      viewMore.hidden=allProjects.length<=2;
+      viewMore.textContent=showAllProjects?'Show fewer projects':'View more projects';
+      visibleProjects.forEach(project=>{
         const card=document.createElement('article');
         card.className='panel project project-card';
         card.innerHTML='<div class="project-body"><h3></h3><p class="project-description"></p><div class="actions"><a class="btn" target="_blank" rel="noopener noreferrer">Open project</a></div></div>';
@@ -695,6 +702,10 @@
       status.textContent='Projects could not be loaded.';
     }
   }
+  document.getElementById('viewMoreProjects').addEventListener('click',()=>{
+    showAllProjects=!showAllProjects;
+    loadProjects();
+  });
 
   document.getElementById('projectUploadForm').addEventListener('submit',async event=>{
     event.preventEvent?.();
