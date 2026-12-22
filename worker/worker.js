@@ -332,6 +332,9 @@ export default {
       const process = String(form.get("process") || "").trim();
       const result = String(form.get("result") || "").trim();
       const challenges = String(form.get("challenges") || "").trim();
+      const projectType = String(form.get("projectType") || "").trim();
+      const github = String(form.get("github") || "").trim();
+      const demo = String(form.get("demo") || "").trim();
       const thumbnail = form.get("thumbnail");
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       if (!slug) return json({error:"Project name required"}, 400, cors);
@@ -380,6 +383,10 @@ export default {
         process,
         result,
         challenges,
+        projectType,
+        github,
+        demo,
+        publishedAt:new Date().toISOString(),
         thumbnail:thumbnailPath,
         url:"projects/" + slug + "/",
         files:paths.map(relative => String(relative).replace(/^\/+/, "")),
