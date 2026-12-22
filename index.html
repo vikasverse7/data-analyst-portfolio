@@ -91,7 +91,7 @@
     .item{padding:14px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0;padding-bottom:0}.item b{display:block}.item small{color:var(--muted)}
     .skill-groups{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.skill-group{padding:19px;border:1px solid var(--line);border-radius:14px}.skill-group h3{font-size:15px;margin:0 0 13px}
     .tag-list{display:flex;gap:9px;flex-wrap:wrap}.tag{background:var(--soft);color:var(--accent);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:750}
-    .skill-meter{margin-top:15px}.meter-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}.meter{height:7px;background:var(--line);border-radius:99px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width 1.1s ease}
+    .skill-logo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.skill-logo{min-height:92px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.skill-logo img{width:38px;height:38px;object-fit:contain}.skill-logo span{font-size:12px;font-weight:750;line-height:1.2}
     /* PORTFOLIO STATISTICS AND PROJECT FILTER/CARD STYLES */
     .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}.stat{padding:19px;background:var(--paper);border:1px solid var(--line);border-radius:14px;text-align:center}.stat strong{display:block;font-size:28px;line-height:1.2;color:var(--accent)}.stat span{font-size:12px;color:var(--muted)}
     .filters{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 17px}.filter-btn{padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -140,15 +140,30 @@
   </div>
   <!-- ABOUT: Introduction and areas of analytical focus. -->
   <section id="about" class="reveal"><div class="section-head"><div><div class="eyebrow">Introduction</div><h2>About me</h2></div></div><div class="about-grid"><div class="panel"><h3>A curious, insight-driven analyst.</h3><p>I enjoy working with data to find patterns, solve problems and communicate useful findings. I am building hands-on projects using spreadsheets, databases, Python and business intelligence tools.</p><p><strong>Personalize this section:</strong> Add a short introduction, your education, the roles you are targeting and what makes your approach valuable.</p></div><div class="panel"><div class="eyebrow">What I focus on</div><div class="item"><b>Data cleaning</b><small>Preparing reliable, analysis-ready datasets</small></div><div class="item"><b>Exploratory analysis</b><small>Finding trends, patterns and outliers</small></div><div class="item"><b>Data visualization</b><small>Communicating insights through clear visuals</small></div></div></div></section>
-  <!-- SKILLS: Skill tags and animated proficiency bars. data-width controls each bar. -->
-  <section id="skills" class="reveal"><div class="section-head"><div><div class="eyebrow">Capabilities</div><h2>Technical skills</h2></div><div class="section-note">A snapshot of the tools and analytical techniques I work with. Adjust proficiency indicators to match your real experience.</div></div>
+  <!-- SKILLS: Tool logos and skill names. -->
+  <section id="skills" class="reveal"><div class="section-head"><div><div class="eyebrow">Capabilities</div><h2>Technical skills</h2></div><div class="section-note">A snapshot of the tools and analytical techniques I work with.</div></div>
     <div class="panel"><div class="skill-groups">
-      <div class="skill-group"><h3>Programming &amp; databases</h3><div class="tag-list"><span class="tag">MySQL</span><span class="tag">Python</span></div><div class="skill-meter"><div class="meter-label"><span>SQL / MySQL</span><span>Learning</span></div><div class="meter"><span data-width="62%"></span></div></div><div class="skill-meter"><div class="meter-label"><span>Python</span><span>Learning</span></div><div class="meter"><span data-width="48%"></span></div></div></div>
-      <div class="skill-group"><h3>Business intelligence &amp; visualization</h3><div class="tag-list"><span class="tag">Power BI Desktop</span><span class="tag">Tableau</span><span class="tag">Data Visualization</span></div><div class="skill-meter"><div class="meter-label"><span>Power BI Desktop</span><span>Developing</span></div><div class="meter"><span data-width="52%"></span></div></div><div class="skill-meter"><div class="meter-label"><span>Tableau</span><span>Developing</span></div><div class="meter"><span data-width="35%"></span></div></div></div>
-      <div class="skill-group"><h3>Spreadsheets &amp; automation</h3><div class="tag-list"><span class="tag">Advanced Excel</span><span class="tag">Power Query</span><span class="tag">VBA Editor</span></div><div class="skill-meter"><div class="meter-label"><span>Excel &amp; Power Query</span><span>Developing</span></div><div class="meter"><span data-width="55%"></span></div></div><div class="skill-meter"><div class="meter-label"><span>VBA Editor</span><span>Learning</span></div><div class="meter"><span data-width="30%"></span></div></div></div>
-      <div class="skill-group"><h3>Data preparation</h3><div class="tag-list"><span class="tag">Data Cleaning</span><span class="tag">Data Visualization</span><span class="tag">Exploratory Data Analysis</span></div><div class="skill-meter"><div class="meter-label"><span>Data cleaning</span><span>Developing</span></div><div class="meter"><span data-width="58%"></span></div></div></div>
+      <div class="skill-group"><h3>Programming &amp; databases</h3><div class="skill-logo-grid">
+        <div class="skill-logo"><img src="https://cdn.simpleicons.org/mysql/4479A1" alt="MySQL logo"><span>MySQL</span></div>
+        <div class="skill-logo"><img src="https://cdn.simpleicons.org/python/3776AB" alt="Python logo"><span>Python</span></div>
+      </div></div>
+      <div class="skill-group"><h3>Business intelligence &amp; visualization</h3><div class="skill-logo-grid">
+        <div class="skill-logo"><img src="https://cdn.simpleicons.org/powerbi/F2C811" alt="Power BI logo"><span>Power BI Desktop</span></div>
+        <div class="skill-logo"><img src="https://cdn.simpleicons.org/tableau/E97627" alt="Tableau logo"><span>Tableau</span></div>
+        <div class="skill-logo"><img src="https://cdn.simpleicons.org/chartdotjs/FF6384" alt="Data visualization chart logo"><span>Data Visualization</span></div>
+      </div></div>
+      <div class="skill-group"><h3>Spreadsheets &amp; automation</h3><div class="skill-logo-grid">
+        <div class="skill-logo"><img src="https://cdn.simpleicons.org/microsoftexcel/217346" alt="Microsoft Excel logo"><span>Advanced Excel</span></div>
+        <div class="skill-logo"><img src="https://cdn.simpleicons.org/microsoftpowerautomate/0066FF" alt="Microsoft Power Automate logo"><span>Power Query</span></div>
+        <div class="skill-logo"><img src="https://cdn.simpleicons.org/visualbasic/512BD4" alt="Visual Basic logo"><span>VBA Editor</span></div>
+      </div></div>
+      <div class="skill-group"><h3>Data preparation</h3><div class="skill-logo-grid">
+        <div class="skill-logo"><img src="https://cdn.simpleicons.org/pandas/150458" alt="Pandas logo"><span>Data Cleaning</span></div>
+        <div class="skill-logo"><img src="https://cdn.simpleicons.org/chartdotjs/FF6384" alt="Data visualization chart logo"><span>Data Visualization</span></div>
+        <div class="skill-logo"><img src="https://cdn.simpleicons.org/jupyter/F37626" alt="Jupyter logo"><span>Exploratory Data Analysis</span></div>
+      </div></div>
     </div>
-    <div class="hint" style="margin-top:18px"><strong>Evidence to verify:</strong> published project case studies, the Google Data Analytics credential, and hands-on coursework should be treated as the primary evidence for these skills.</div>
+    <div class="hint" style="margin-top:18px"><strong>Evidence to verify:</strong> published projects, the Google Data Analytics credential, and hands-on coursework support these skills.</div>
     </div>
   </section>
   <!-- STATS: data-count values are animated to the number shown in each card. -->
@@ -489,8 +504,8 @@
   menuToggle.addEventListener('click',()=>{const open=mainNav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));menuToggle.textContent=open?'✕':'☰';});
   mainNav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{mainNav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰';}));
 
-  // SCROLL REVEAL AND SKILLS: Sections animate in; skill bars read data-width and animate once visible.
-  const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');entry.target.querySelectorAll('.meter span').forEach(bar=>bar.style.width=bar.dataset.width);revealObserver.unobserve(entry.target);}}),{threshold:.12});
+  // SCROLL REVEAL: Sections animate in when they become visible.
+  const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target);}}),{threshold:.12});
   document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
   // ANIMATED STATS: data-count defines the final number shown for each statistic.
   const countObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){const el=entry.target,target=Number(el.dataset.count);let start=0;const step=Math.max(1,Math.ceil(target/25));const timer=setInterval(()=>{start=Math.min(target,start+step);el.textContent=start;if(start>=target)clearInterval(timer);},35);countObserver.unobserve(el);}}),{threshold:.6});
