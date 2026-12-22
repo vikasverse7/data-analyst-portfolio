@@ -254,7 +254,7 @@
         <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.78a2 2 0 0 1-.45 2.11L8.09 9.87a16 16 0 0 0 6 6l1.26-1.26a2 2 0 0 1 2.11-.45c.88.33 1.82.56 2.78.69A2 2 0 0 1 22 16.92Z"/></svg></span><strong>Call</strong><small>+91 7457880982</small>
       </a>
     </div>
-    <form class="contact-form" id="contactForm"><div class="field"><label for="visitorName">Your name</label><input id="visitorName" name="name" required autocomplete="name" placeholder="Enter your name"></div><div class="field"><label for="visitorEmail">Your email</label><input id="visitorEmail" name="email" type="email" required autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="visitorMessage">Message</label><textarea id="visitorMessage" name="message" required placeholder="Write your message..."></textarea></div><button class="btn" type="submit">Prepare email</button><p class="form-note">This form opens your email app with the message prepared for Vikas.</p><p class="form-status" id="formStatus" role="status" aria-live="polite"></p></form>
+    <form class="contact-form" id="contactForm"><div class="field"><label for="visitorName">Your name</label><input id="visitorName" name="name" required autocomplete="name" placeholder="Enter your name"></div><div class="field"><label for="visitorEmail">Your email</label><input id="visitorEmail" name="email" type="email" required autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="visitorMessage">Message</label><textarea id="visitorMessage" name="message" required placeholder="Write your message..."></textarea></div><button class="btn" type="submit">Send message</button><p class="form-note">Messages are sent through the portfolio Worker.</p><p class="form-status" id="formStatus" role="status" aria-live="polite"></p></form>
   </div></section>
 </main>
 <div class="modal" id="caseStudyModal" role="dialog" aria-modal="true" aria-labelledby="caseStudyTitle">
@@ -653,7 +653,28 @@
   document.querySelectorAll('[data-count]').forEach(el=>countObserver.observe(el));
 
   // CONTACT FORM: Validates inputs and opens the visitor's mail app. No server/backend is required.
-  document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;const data=new FormData(form);const subject=encodeURIComponent('Portfolio enquiry from '+data.get('name'));const body=encodeURIComponent('Name: '+data.get('name')+'\nEmail: '+data.get('email')+'\n\n'+data.get('message'));window.location.href=`mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;document.getElementById('formStatus').textContent='Your email app should open with the message prepared.';});
+  document.getElementById('contactForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const form=e.currentTarget;
+    if(!form.reportValidity())return;
+    const data=new FormData(form);
+    const status=document.getElementById('formStatus');
+    status.textContent='Sending…';
+    try{
+      const response=await fetch(WORKER_URL+'/api/contact',{
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        credentials:'include',
+        body:JSON.stringify({name:data.get('name'),email:data.get('email'),message:data.get('message')})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error || 'Unable to send message.');
+      status.textContent='Message sent successfully.';
+      form.reset();
+    }catch(error){
+      status.textContent=error.message || 'Unable to send message.';
+    }
+  });
 
   // ACTIVE NAVIGATION: Highlights the menu link for the page section nearest the viewport.
   const sectionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){mainNav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id));}}),{rootMargin:'-35% 0px -55% 0px'});

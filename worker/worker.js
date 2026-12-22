@@ -291,6 +291,36 @@ export default {
       }, 200, cors);
     }
 
+    if (url.pathname === "/api/contact" && request.method === "POST") {
+      if (!env.RESEND_API_KEY) {
+        return json({error:"Contact delivery is not configured. Set RESEND_API_KEY and CONTACT_TO in the Worker."}, 503, cors);
+      }
+      const body = await request.json().catch(() => null);
+      const name = String(body?.name || "").trim();
+      const email = String(body?.email || "").trim();
+      const message = String(body?.message || "").trim();
+      if (!name || !email || !message) return json({error:"Name, email and message are required."}, 400, cors);
+      if (name.length > 100 || email.length > 254 || message.length > 5000) return json({error:"Message is too long."}, 400, cors);
+      const to = env.CONTACT_TO || "vikasg16777@gmail.com";
+      const from = env.CONTACT_FROM || "Portfolio <onboarding@resend.dev>";
+      const response = await fetch("https://api.resend.com/emails", {
+        method:"POST",
+        headers:{
+          "authorization":"Bearer " + env.RESEND_API_KEY,
+          "content-type":"application/json"
+        },
+        body:JSON.stringify({
+          from,
+          to:[to],
+          reply_to:email,
+          subject:"Portfolio enquiry from " + name,
+          text:"Name: " + name + "\nEmail: " + email + "\n\n" + message
+        })
+      });
+      if (!response.ok) return json({error:"Message delivery failed: " + await response.text()}, 502, cors);
+      return json({ok:true}, 200, cors);
+    }
+
     if (url.pathname === "/api/resume/upload" && request.method === "POST") {
       const session = await requireOwner(request, env);
       if (!session) return json({error:"Owner authentication required"}, 403, cors);

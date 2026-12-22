@@ -16,6 +16,16 @@ Set these variables in the Worker:
 Set `GITHUB_CLIENT_SECRET` as an encrypted Worker secret. Do not put it in
 `worker.js`, `wrangler.toml`, the website, or GitHub.
 
+For contact-form delivery, configure Resend:
+
+- `RESEND_API_KEY`: encrypted Worker secret
+- `CONTACT_TO`: recipient email, for example `vikasg16777@gmail.com`
+- `CONTACT_FROM`: verified Resend sender, for example `Portfolio <portfolio@example.com>`
+
+Use `wrangler secret put RESEND_API_KEY`, then set `CONTACT_TO` and `CONTACT_FROM`
+as Worker variables. The public form returns a setup-delivery error until these
+are configured.
+
 ## GitHub OAuth App
 
 Use this authorization callback URL:
