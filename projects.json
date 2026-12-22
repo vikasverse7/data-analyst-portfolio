@@ -26,7 +26,7 @@
   {
     "name": "sql",
     "slug": "sql",
-    "description": "my sql project",
+    "description": "my sql",
     "objective": "",
     "dataset": "",
     "tools": "",
@@ -37,7 +37,7 @@
     "github": "",
     "demo": "",
     "dashboard": "",
-    "publishedAt": "2026-12-22T08:53:48.577Z",
+    "publishedAt": "2026-12-22T09:24:44.122Z",
     "thumbnail": "projects/sql/thumbnail.jpeg",
     "url": "projects/sql/",
     "entryFile": "1_ecom.sql",
