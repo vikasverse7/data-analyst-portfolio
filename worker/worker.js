@@ -268,7 +268,7 @@ export default {
           location:url.origin + "/",
           "set-cookie":
             "portfolio_session=" + encodeURIComponent(session) +
-            "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800"
+            "; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=28800"
         }
       });
     }
@@ -404,6 +404,10 @@ export default {
         manifest = JSON.parse(atob(existing.content.replace(/\n/g, "")));
       } catch {}
       manifest = manifest.filter(item => item.slug !== slug);
+      const uploadedPaths=paths.map(relative => String(relative).replace(/^\/+/, ""));
+      const entryFile=uploadedPaths.find(path => path.toLowerCase().endsWith('/index.html') || path.toLowerCase() === 'index.html') ||
+        uploadedPaths.find(path => /\.html?$/i.test(path)) ||
+        uploadedPaths[0] || "";
       manifest.push({
         name,
         slug,
@@ -421,7 +425,9 @@ export default {
         publishedAt:new Date().toISOString(),
         thumbnail:thumbnailPath,
         url:"projects/" + slug + "/",
-        files:paths.map(relative => String(relative).replace(/^\/+/, "")),
+        entryFile,
+        entryUrl:entryFile ? "projects/" + slug + "/" + entryFile : "projects/" + slug + "/",
+        files:uploadedPaths,
         fileCount:files.length
       });
       await putFile(

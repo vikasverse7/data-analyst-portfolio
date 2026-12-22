@@ -443,7 +443,6 @@
           preview.appendChild(iframe);
           preview.hidden=false;
         }
-        const uploadedFiles=Array.isArray(project.files)?project.files:[];
         article.querySelector('.project-file-count').textContent=(project.fileCount || uploadedFiles.length)+' uploaded file'+((project.fileCount || uploadedFiles.length)===1?'':'s');
         const fileList=article.querySelector('.project-files ul');
         uploadedFiles.forEach(path=>{
@@ -462,7 +461,14 @@
           if(window.plausible) window.plausible('View case study',{props:{project:project.name || project.slug || 'Unknown'}});
         });
         const link=article.querySelector('.actions a');
-        link.href=project.url;
+        const uploadedFiles=Array.isArray(project.files)?project.files:[];
+        const entryFile=project.entryFile ||
+          uploadedFiles.find(path => /(^|\/)index\.html$/i.test(path)) ||
+          uploadedFiles.find(path => /\.html?$/i.test(path)) ||
+          uploadedFiles[0] || '';
+        link.href=project.entryUrl ||
+          (entryFile ? (project.url.replace(/\/?$/,'/') + encodeURI(entryFile)).replace(/#/g,'%23') : project.url);
+        link.textContent=entryFile?'Open project':'Open project (no files)';
         link.addEventListener('click',()=>{
           if(window.plausible) window.plausible('Open project',{props:{project:project.name || project.slug || 'Unknown'}});
         });
@@ -473,13 +479,23 @@
           deleteButton.textContent='Delete project';
           deleteButton.addEventListener('click',async ()=>{
             if(!confirm('Delete "' + project.name + '" and all of its uploaded files?'))return;
-            const response=await fetch(WORKER_URL + '/api/projects',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({slug:project.slug}),credentials:'include'});
-            if(!response.ok){
+            deleteButton.disabled=true;
+            deleteButton.textContent='Deleting…';
+            try{
+              const response=await fetch(WORKER_URL + '/api/projects',{
+                method:'DELETE',
+                headers:{'content-type':'application/json'},
+                body:JSON.stringify({slug:project.slug}),
+                credentials:'include'
+              });
               const text=await response.text();
-              alert('Project deletion failed: ' + text);
-              return;
+              if(!response.ok) throw new Error(text || 'Delete failed');
+              await loadProjects();
+            }catch(error){
+              alert('Project deletion failed: ' + (error.message || 'Please try again.'));
+              deleteButton.disabled=false;
+              deleteButton.textContent='Delete project';
             }
-            loadProjects();
           });
           article.querySelector('.actions').appendChild(deleteButton);
         }
