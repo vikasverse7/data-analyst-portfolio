@@ -306,6 +306,7 @@ async function createProjectCommit(env, token, slug, name, projectFiles, thumbna
     } catch (error) {
       lastError = error;
       if (!error.message.includes("GitHub API 422") && !error.message.includes("Update is not a fast forward")) throw error;
+    if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
     }
   }
   throw lastError;
@@ -364,7 +365,7 @@ export default {
           location:url.origin + "/",
           "set-cookie":
             "portfolio_session=" + encodeURIComponent(session) +
-            "; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=28800"
+            "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800"
         }
       });
     }
