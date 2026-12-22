@@ -122,10 +122,12 @@
       <div class="skill-group"><h3>Business intelligence &amp; visualization</h3><div class="tag-list"><span class="tag">Power BI Desktop</span><span class="tag">Tableau</span><span class="tag">Data Visualization</span></div><div class="skill-meter"><div class="meter-label"><span>Power BI Desktop</span><span>Developing</span></div><div class="meter"><span data-width="52%"></span></div></div><div class="skill-meter"><div class="meter-label"><span>Tableau</span><span>Developing</span></div><div class="meter"><span data-width="35%"></span></div></div></div>
       <div class="skill-group"><h3>Spreadsheets &amp; automation</h3><div class="tag-list"><span class="tag">Advanced Excel</span><span class="tag">Power Query</span><span class="tag">VBA Editor</span></div><div class="skill-meter"><div class="meter-label"><span>Excel &amp; Power Query</span><span>Developing</span></div><div class="meter"><span data-width="55%"></span></div></div><div class="skill-meter"><div class="meter-label"><span>VBA Editor</span><span>Learning</span></div><div class="meter"><span data-width="30%"></span></div></div></div>
       <div class="skill-group"><h3>Data preparation</h3><div class="tag-list"><span class="tag">Data Cleaning</span><span class="tag">Data Visualization</span><span class="tag">Exploratory Data Analysis</span></div><div class="skill-meter"><div class="meter-label"><span>Data cleaning</span><span>Developing</span></div><div class="meter"><span data-width="58%"></span></div></div></div>
-    </div></div>
+    </div>
+    <div class="hint" style="margin-top:18px"><strong>Evidence to verify:</strong> published project case studies, the Google Data Analytics credential, and hands-on coursework should be treated as the primary evidence for these skills.</div>
+    </div>
   </section>
   <!-- STATS: data-count values are animated to the number shown in each card. -->
-  <section class="reveal" aria-label="Portfolio statistics"><div class="section-head"><div><div class="eyebrow">Progress at a glance</div><h2>My analytics journey</h2></div></div><div class="stats"><div class="stat"><strong data-count="4">0</strong><span>Core tool areas</span></div><div class="stat"><strong data-count="0">0</strong><span>Published projects</span></div><div class="stat"><strong data-count="7">0</strong><span>Skills &amp; techniques</span></div><div class="stat"><strong data-count="1">0</strong><span>Learning journey</span></div></div><p class="form-note">Update these sample numbers when your portfolio projects and credentials are ready.</p></section>
+  <section class="reveal" aria-label="Portfolio statistics"><div class="section-head"><div><div class="eyebrow">Progress at a glance</div><h2>My analytics journey</h2></div></div><div class="stats"><div class="stat"><strong data-count="4">0</strong><span>Core tool areas</span></div><div class="stat"><strong id="publishedProjectCount" data-count="0">0</strong><span>Published projects</span></div><div class="stat"><strong data-count="7">0</strong><span>Skills &amp; techniques</span></div><div class="stat"><strong data-count="1">0</strong><span>Learning journey</span></div></div><p class="form-note">Project and credential counts should be updated with verified work and published outcomes.</p></section>
   <!-- PROJECTS: Public portfolio area. Project cards will be added only after owner-managed uploads are configured. -->
   <section id="projects" class="reveal">
     <div class="section-head">
@@ -359,6 +361,9 @@
       const response=await fetch('projects.json', {cache:'no-store'});
       if(!response.ok) throw new Error('No manifest');
       allProjects=await response.json();
+      const projectCount=document.getElementById('publishedProjectCount');
+      projectCount.textContent=String(allProjects.length);
+      projectCount.dataset.count=String(allProjects.length);
       grid.innerHTML='';
       if(!allProjects.length){status.textContent='No projects have been published yet.';showAllButton.hidden=true;return;}
       status.hidden=true;
