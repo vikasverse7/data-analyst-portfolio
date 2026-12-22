@@ -708,7 +708,7 @@
   });
 
   document.getElementById('projectUploadForm').addEventListener('submit',async event=>{
-    event.preventEvent?.();
+    const form=event.currentTarget;
     event.preventDefault();
     const title=document.getElementById('projectName').value.trim();
     const description=document.getElementById('projectDescription').value.trim();
@@ -726,7 +726,7 @@
       const text=await response.text();
       if(!response.ok) throw new Error(text || 'Publish failed');
       status.textContent='Project published.';
-      event.currentTarget.reset();
+      if(form instanceof HTMLFormElement) form.reset();
       setTimeout(loadProjects,1000);
     }catch(error){status.textContent='Publish failed: '+(error.message || 'Please try again.');}
   });
