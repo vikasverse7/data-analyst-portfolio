@@ -15,6 +15,7 @@
   <meta name="twitter:title" content="Vikas Gupta | Data Analyst">
   <meta name="twitter:description" content="Data analyst portfolio featuring projects, skills, certifications and resume.">
   <meta name="twitter:image" content="https://vikasverse7.github.io/data-analyst-portfolio/vikas-profile.jpeg">
+  <script defer data-domain="vikasverse7.github.io" src="https://plausible.io/js/script.js"></script>
   <title>Vikas Gupta | Data Analyst</title>
   <script type="application/ld+json">
     {
@@ -311,6 +312,9 @@
     document.getElementById('resumeDownloadFile').hidden=!exists;
     document.getElementById('resumePreview').hidden=!exists;
     if(exists){
+      [resumeDownload,document.getElementById('resumeDownloadFile')].forEach(downloadLink=>{
+        downloadLink.onclick=()=>{if(window.plausible) window.plausible('Resume download');};
+      });
       document.getElementById('resumePreviewFrame').src='resume.pdf#view=FitH';
       const updated=document.getElementById('resumeUpdated');
       if(lastModified){
@@ -448,9 +452,15 @@
           fileList.appendChild(li);
         });
         const caseStudyButton=article.querySelector('.actions button');
-        caseStudyButton.addEventListener('click',()=>openCaseStudy(project));
+        caseStudyButton.addEventListener('click',()=>{
+          openCaseStudy(project);
+          if(window.plausible) window.plausible('View case study',{props:{project:project.name || project.slug || 'Unknown'}});
+        });
         const link=article.querySelector('.actions a');
         link.href=project.url;
+        link.addEventListener('click',()=>{
+          if(window.plausible) window.plausible('Open project',{props:{project:project.name || project.slug || 'Unknown'}});
+        });
         if(isOwner){
           const deleteButton=document.createElement('button');
           deleteButton.className='btn secondary';
