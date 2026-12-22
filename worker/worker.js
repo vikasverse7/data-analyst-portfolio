@@ -335,6 +335,7 @@ export default {
       const projectType = String(form.get("projectType") || "").trim();
       const github = String(form.get("github") || "").trim();
       const demo = String(form.get("demo") || "").trim();
+      const dashboard = String(form.get("dashboard") || "").trim();
       const thumbnail = form.get("thumbnail");
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       if (!slug) return json({error:"Project name required"}, 400, cors);
@@ -386,6 +387,7 @@ export default {
         projectType,
         github,
         demo,
+        dashboard,
         publishedAt:new Date().toISOString(),
         thumbnail:thumbnailPath,
         url:"projects/" + slug + "/",
