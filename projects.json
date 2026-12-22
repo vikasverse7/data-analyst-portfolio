@@ -22,5 +22,31 @@
       "3_ecom.sql"
     ],
     "fileCount": 3
+  },
+  {
+    "name": "sql",
+    "slug": "sql",
+    "description": "my sql project",
+    "objective": "",
+    "dataset": "",
+    "tools": "",
+    "process": "",
+    "result": "",
+    "challenges": "",
+    "projectType": "analysis",
+    "github": "",
+    "demo": "",
+    "dashboard": "",
+    "publishedAt": "2026-12-22T08:53:48.577Z",
+    "thumbnail": "projects/sql/thumbnail.jpeg",
+    "url": "projects/sql/",
+    "entryFile": "1_ecom.sql",
+    "entryUrl": "projects/sql/1_ecom.sql",
+    "files": [
+      "1_ecom.sql",
+      "2_ecom.sql",
+      "3_ecom.sql"
+    ],
+    "fileCount": 3
   }
 ]
