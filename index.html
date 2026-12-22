@@ -469,7 +469,19 @@
         link.href=project.entryUrl ||
           (entryFile ? (project.url.replace(/\/?$/,'/') + encodeURI(entryFile)).replace(/#/g,'%23') : project.url);
         link.textContent=entryFile?'Open project':'Open project (no files)';
-        link.addEventListener('click',()=>{
+        link.addEventListener('click',async event=>{
+          event.preventDefault();
+          if(!entryFile){
+            alert('This project has no uploaded files to open.');
+            return;
+          }
+          try{
+            const fileResponse=await fetch(link.href,{method:'HEAD',cache:'no-store'});
+            if(!fileResponse.ok) throw new Error('File not published');
+            window.open(link.href,'_blank','noopener,noreferrer');
+          }catch{
+            alert('The uploaded project file is no longer available in GitHub Pages. Please re-upload or delete this stale project.');
+          }
           if(window.plausible) window.plausible('Open project',{props:{project:project.name || project.slug || 'Unknown'}});
         });
         if(isOwner){

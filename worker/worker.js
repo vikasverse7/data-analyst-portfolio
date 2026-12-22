@@ -211,7 +211,11 @@ async function deleteProjectFiles(env, token, slug) {
   const prefix = "projects/" + slug + "/";
   const files = (tree.tree || []).filter(item => item.type === "blob" && item.path.startsWith(prefix));
   for (const file of files) {
-    await deleteFile(env, token, file.path, "Delete project " + slug);
+    try {
+      await deleteFile(env, token, file.path, "Delete project " + slug);
+    } catch (error) {
+      if (!error.message.includes("GitHub API 404")) throw error;
+    }
   }
 }
 
