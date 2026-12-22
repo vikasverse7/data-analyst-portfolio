@@ -125,7 +125,7 @@
       <a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#credentials">Credentials</a><a href="#resume">Resume</a><a href="#contact">Contact</a>
     </nav>
     <div class="nav-tools">
-      <a class="btn secondary" id="globalOwnerLogin" href="https://spring-dust-5c82.vikasg16777.workers.dev/auth/login" style="padding:8px 12px">Sign in with GitHub</a>
+      <a class="btn secondary" id="globalOwnerLogin" href="https://spring-dust-5c82.vikasg16777.workers.dev/auth/login" style="padding:8px 12px" title="Sign in and manage the portfolio through the secure Worker site">Owner sign in</a>
       <button class="btn" id="globalOwnerStatus" type="button" hidden style="padding:8px 12px">Owner signed in</button>
       <button class="icon-btn" id="themeToggle" aria-label="Switch color theme" title="Switch theme">☾</button>
       <button class="icon-btn menu-btn" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
@@ -171,6 +171,7 @@
       </div>
     </div>
     <div id="projectGrid" class="projects"></div>
+    <p id="projectOwnerSignInNote" class="hint" hidden>To upload or delete projects, use <strong>Owner sign in</strong>, then complete GitHub OAuth. After sign-in, use the Worker-hosted portfolio and confirm <strong>Owner signed in</strong> is displayed.</p>
     <button id="showAllProjects" class="btn secondary" type="button" hidden style="margin-top:18px">Show all projects</button>
     <p id="projectsStatus" style="color:var(--muted)">Checking for published projects…</p>
     <div class="panel" id="projectOwnerPanel" hidden style="margin-top:24px">
@@ -351,6 +352,7 @@
         isOwner=true;
         resumeOwnerPanel.hidden=false;
         projectOwnerPanel.hidden=false;
+        document.getElementById('projectOwnerSignInNote').hidden=true;
         globalOwnerLogin.hidden=true;
         globalOwnerStatus.hidden=false;
         loadProjects();
@@ -358,11 +360,13 @@
         isOwner=false;
         globalOwnerLogin.hidden=false;
         globalOwnerStatus.hidden=true;
+        document.getElementById('projectOwnerSignInNote').hidden=false;
       }
     }catch{
       isOwner=false;
       globalOwnerLogin.hidden=false;
       globalOwnerStatus.hidden=true;
+      document.getElementById('projectOwnerSignInNote').hidden=false;
     }
   }
   checkResumeOwner();
@@ -660,8 +664,10 @@
     request.onload=()=>{
       progress.hidden=true;
       if(request.status>=200 && request.status<300){
-        status.textContent='Project uploaded. GitHub Pages may take a moment to publish.';
+        status.textContent='Project upload accepted. GitHub Pages may take a moment to publish.';
         setTimeout(loadProjects,5000);
+      }else if(request.status===403){
+        status.textContent='Upload not authorized. Use Owner sign in, confirm Owner signed in, then retry.';
       }else{
         status.textContent='Upload failed: ' + (request.responseText || 'Please try again.');
       }
