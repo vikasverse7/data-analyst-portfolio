@@ -84,6 +84,7 @@
     .case-study-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.case-study-grid section{padding:0}.case-study-block{border:1px solid var(--line);border-radius:12px;padding:14px}.case-study-block h4{margin:0 0 7px}.case-study-block p{margin:0;white-space:pre-wrap}.case-study-full{grid-column:1/-1}
     .project-dropzone{border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;background:var(--bg);cursor:pointer}.project-dropzone.dragging{border-color:var(--accent);background:var(--soft)}.project-dropzone input{display:block;margin:12px auto 0}.upload-progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}.upload-progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
     .project-preview{width:100%;height:320px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:12px 0}.project-preview iframe{width:100%;height:100%;border:0;border-radius:12px}
+    .resume-preview{width:100%;height:560px;border:1px solid var(--line);border-radius:12px;margin-top:16px;overflow:hidden;background:var(--bg)}.resume-preview iframe{width:100%;height:100%;border:0}
     /* SCROLL ANIMATION AND RESPONSIVE MOBILE STYLES */
     .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}.reveal.visible{opacity:1;transform:none}
     @media(max-width:760px){.hero,.about-grid,.two-col,.projects,.skill-groups,.credentials-grid,.case-study-grid{grid-template-columns:1fr}.case-study-full{grid-column:auto}.project.project-card{grid-template-columns:1fr}.project-thumbnail{height:220px;min-height:0}.hero{padding-top:52px;gap:28px}.profile-photo-wrap{width:210px;height:210px}.contact-links{grid-template-columns:repeat(2,1fr)}.certificate-card{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.section-head{display:block}.section-note{margin-top:8px}.menu-btn{display:inline-grid;place-items:center}nav{display:none;position:absolute;top:70px;left:0;right:0;padding:18px 22px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}nav.open{display:grid;gap:13px}.nav{gap:10px}}
@@ -209,9 +210,12 @@
       <div class="resume-public">
         <h3>Vikas Gupta — Resume</h3>
         <p id="resumeStatus" style="color:var(--muted)">Checking for the published resume…</p>
+        <p id="resumeUpdated" style="color:var(--muted);font-size:12px" hidden></p>
         <div class="actions">
-          <a class="btn" id="resumeDownload" href="resume.pdf" target="_blank" rel="noopener noreferrer" hidden>View / download resume</a>
+          <a class="btn" id="resumeDownload" href="resume.pdf" target="_blank" rel="noopener noreferrer" hidden>View resume</a>
+          <a class="btn secondary" id="resumeDownloadFile" href="resume.pdf" download hidden>Download PDF</a>
         </div>
+        <div class="resume-preview" id="resumePreview" hidden><iframe id="resumePreviewFrame" title="Published resume PDF"></iframe></div>
       </div>
 
       <!-- OWNER ONLY: The panel begins hidden and is revealed only when /api/session confirms GitHub login vikasverse7. -->
@@ -274,12 +278,26 @@
   const resumeStatus = document.getElementById('resumeStatus');
   async function refreshResumeAvailability(){
     let exists=false;
+    let lastModified='';
     try{
       const response=await fetch('resume.pdf', {method:'HEAD',cache:'no-store'});
       exists=response.ok;
+      lastModified=response.headers.get('last-modified') || '';
     }catch{}
     resumeDownload.hidden=!exists;
-    resumeStatus.textContent=exists?'A published resume is available.':'No resume.pdf has been published yet.';
+    document.getElementById('resumeDownloadFile').hidden=!exists;
+    document.getElementById('resumePreview').hidden=!exists;
+    if(exists){
+      document.getElementById('resumePreviewFrame').src='resume.pdf#view=FitH';
+      const updated=document.getElementById('resumeUpdated');
+      if(lastModified){
+        updated.textContent='Last updated: '+new Date(lastModified).toLocaleDateString();
+        updated.hidden=false;
+      }
+      resumeStatus.textContent='A published resume is available.';
+    }else{
+      resumeStatus.textContent='No resume.pdf has been published yet.';
+    }
     const uploadArea=document.getElementById('resumeUploadArea');
     const singleEntryNote=document.getElementById('resumeSingleEntryNote');
     const deleteButton=document.getElementById('deleteResumeButton');
