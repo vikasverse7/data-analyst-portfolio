@@ -326,6 +326,12 @@ export default {
       const form = await request.formData();
       const name = String(form.get("name") || "").trim();
       const description = String(form.get("description") || "").trim();
+      const objective = String(form.get("objective") || "").trim();
+      const dataset = String(form.get("dataset") || "").trim();
+      const tools = String(form.get("tools") || "").trim();
+      const process = String(form.get("process") || "").trim();
+      const result = String(form.get("result") || "").trim();
+      const challenges = String(form.get("challenges") || "").trim();
       const thumbnail = form.get("thumbnail");
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       if (!slug) return json({error:"Project name required"}, 400, cors);
@@ -368,6 +374,12 @@ export default {
         name,
         slug,
         description,
+        objective,
+        dataset,
+        tools,
+        process,
+        result,
+        challenges,
         thumbnail:thumbnailPath,
         url:"projects/" + slug + "/",
         files:paths.map(relative => String(relative).replace(/^\/+/, "")),

@@ -81,9 +81,10 @@
     .credentials-grid{display:grid;grid-template-columns:.72fr 1.28fr;gap:18px}.certificate-list{display:grid;gap:14px}.certificate-card{display:grid;grid-template-columns:minmax(150px,.8fr) 1.35fr;gap:18px;align-items:center}.certificate-thumb{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.certificate-card h4{margin:0 0 5px;font-size:16px}.certificate-card p{margin:0;color:var(--muted);font-size:13px}.certificate-card .certificate-link{display:inline-block;margin-top:10px;color:var(--accent);font-size:12px;font-weight:750}
     footer{color:var(--muted);font-size:12px;padding:28px 0 42px;text-align:center}.hint{font-size:12px;color:var(--muted);background:var(--soft);border:1px solid var(--line);padding:12px 15px;border-radius:10px;margin-top:20px}
     .modal{position:fixed;inset:0;z-index:50;background:rgba(5,10,20,.65);display:none;place-items:center;padding:20px}.modal.open{display:grid}.modal-card{width:min(620px,100%);max-height:85vh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 25px 80px rgba(0,0,0,.3)}.modal-head{display:flex;justify-content:space-between;gap:20px;align-items:start}.modal-card p{color:var(--muted)}
+    .case-study-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.case-study-grid section{padding:0}.case-study-block{border:1px solid var(--line);border-radius:12px;padding:14px}.case-study-block h4{margin:0 0 7px}.case-study-block p{margin:0;white-space:pre-wrap}.case-study-full{grid-column:1/-1}
     /* SCROLL ANIMATION AND RESPONSIVE MOBILE STYLES */
     .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}.reveal.visible{opacity:1;transform:none}
-    @media(max-width:760px){.hero,.about-grid,.two-col,.projects,.skill-groups,.credentials-grid{grid-template-columns:1fr}.project.project-card{grid-template-columns:1fr}.project-thumbnail{height:220px;min-height:0}.hero{padding-top:52px;gap:28px}.profile-photo-wrap{width:210px;height:210px}.contact-links{grid-template-columns:repeat(2,1fr)}.certificate-card{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.section-head{display:block}.section-note{margin-top:8px}.menu-btn{display:inline-grid;place-items:center}nav{display:none;position:absolute;top:70px;left:0;right:0;padding:18px 22px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}nav.open{display:grid;gap:13px}.nav{gap:10px}}
+    @media(max-width:760px){.hero,.about-grid,.two-col,.projects,.skill-groups,.credentials-grid,.case-study-grid{grid-template-columns:1fr}.case-study-full{grid-column:auto}.project.project-card{grid-template-columns:1fr}.project-thumbnail{height:220px;min-height:0}.hero{padding-top:52px;gap:28px}.profile-photo-wrap{width:210px;height:210px}.contact-links{grid-template-columns:repeat(2,1fr)}.certificate-card{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.section-head{display:block}.section-note{margin-top:8px}.menu-btn{display:inline-grid;place-items:center}nav{display:none;position:absolute;top:70px;left:0;right:0;padding:18px 22px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}nav.open{display:grid;gap:13px}.nav{gap:10px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
   </style>
 </head>
@@ -137,6 +138,15 @@
       <form id="projectUploadForm">
         <div class="field"><label for="projectName">Project name</label><input id="projectName" name="name" required placeholder="My analytics project"></div>
         <div class="field" style="margin-top:12px"><label for="projectDescription">Project description</label><textarea id="projectDescription" name="description" required placeholder="Describe the problem, tools, approach and key result..." style="min-height:90px"></textarea></div>
+        <details style="margin-top:12px">
+          <summary>Optional case-study details</summary>
+          <div class="field" style="margin-top:12px"><label for="projectObjective">Objective</label><textarea id="projectObjective" name="objective" placeholder="What decision or problem did this project address?" style="min-height:72px"></textarea></div>
+          <div class="field" style="margin-top:12px"><label for="projectDataset">Dataset</label><textarea id="projectDataset" name="dataset" placeholder="Data source, size, timeframe or limitations..." style="min-height:72px"></textarea></div>
+          <div class="field" style="margin-top:12px"><label for="projectTools">Tools</label><input id="projectTools" name="tools" placeholder="SQL, Python, Power BI"></div>
+          <div class="field" style="margin-top:12px"><label for="projectProcess">Process</label><textarea id="projectProcess" name="process" placeholder="Cleaning, analysis, visualization and validation steps..." style="min-height:72px"></textarea></div>
+          <div class="field" style="margin-top:12px"><label for="projectResult">Results</label><textarea id="projectResult" name="result" placeholder="Include measurable outcomes where available..." style="min-height:72px"></textarea></div>
+          <div class="field" style="margin-top:12px"><label for="projectChallenges">Challenges</label><textarea id="projectChallenges" name="challenges" placeholder="Constraints, trade-offs and lessons learned..." style="min-height:72px"></textarea></div>
+        </details>
         <div class="field" style="margin-top:12px"><label for="projectThumbnail">Project thumbnail</label><input id="projectThumbnail" name="thumbnail" type="file" accept="image/*" required></div>
         <div class="field" style="margin-top:12px"><label for="projectFiles"><strong>Choose Files</strong> (browse and select individual project files)</label><input id="projectFiles" name="projectFiles" type="file" multiple required></div>
         <div id="projectFilePreview" style="display:none;margin-top:10px">
@@ -220,6 +230,13 @@
     <form class="contact-form" id="contactForm"><div class="field"><label for="visitorName">Your name</label><input id="visitorName" name="name" required autocomplete="name" placeholder="Enter your name"></div><div class="field"><label for="visitorEmail">Your email</label><input id="visitorEmail" name="email" type="email" required autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="visitorMessage">Message</label><textarea id="visitorMessage" name="message" required placeholder="Write your message..."></textarea></div><button class="btn" type="submit">Prepare email</button><p class="form-note">This form opens your email app with the message prepared for Vikas.</p><p class="form-status" id="formStatus" role="status" aria-live="polite"></p></form>
   </div></section>
 </main>
+<div class="modal" id="caseStudyModal" role="dialog" aria-modal="true" aria-labelledby="caseStudyTitle">
+  <div class="modal-card">
+    <div class="modal-head"><div><div class="eyebrow">Project case study</div><h2 id="caseStudyTitle"></h2></div><button class="icon-btn" id="closeCaseStudy" type="button" aria-label="Close case study">✕</button></div>
+    <p id="caseStudyDescription"></p>
+    <div class="case-study-grid" id="caseStudyContent"></div>
+  </div>
+</div>
 <!-- FOOTER: The year is inserted automatically by JavaScript. -->
 <footer class="shell">© <span id="year"></span> Vikas Gupta · Built to showcase data, projects and learning.</footer>
 <script>
@@ -300,7 +317,7 @@
       visibleProjects.forEach(project=>{
         const article=document.createElement('article');
         article.className='panel project project-card';
-        article.innerHTML='<img class="project-thumbnail" alt=""><div class="project-body"><h3></h3><p class="project-description"></p><p class="project-file-count"></p><details class="project-files"><summary>Uploaded files</summary><ul></ul></details><div class="actions"><a class="btn secondary" target="_blank" rel="noopener noreferrer">Open project</a></div></div>';
+        article.innerHTML='<img class="project-thumbnail" alt=""><div class="project-body"><h3></h3><p class="project-description"></p><p class="project-file-count"></p><details class="project-files"><summary>Uploaded files</summary><ul></ul></details><div class="actions"><button class="btn" type="button">View case study</button><a class="btn secondary" target="_blank" rel="noopener noreferrer">Open project</a></div></div>';
         const thumbnail=article.querySelector('.project-thumbnail');
         thumbnail.src=project.thumbnail || '';
         thumbnail.alt=(project.name || 'Project') + ' thumbnail';
@@ -319,7 +336,9 @@
           li.appendChild(link);
           fileList.appendChild(li);
         });
-        const link=article.querySelector('a');
+        const caseStudyButton=article.querySelector('.actions button');
+        caseStudyButton.addEventListener('click',()=>openCaseStudy(project));
+        const link=article.querySelector('.actions a');
         link.href=project.url;
         if(isOwner){
           const deleteButton=document.createElement('button');
@@ -350,6 +369,40 @@
     loadProjects();
   });
 
+  function openCaseStudy(project){
+    const modal=document.getElementById('caseStudyModal');
+    document.getElementById('caseStudyTitle').textContent=project.name || 'Project';
+    document.getElementById('caseStudyDescription').textContent=project.description || 'No description provided.';
+    const content=document.getElementById('caseStudyContent');
+    content.innerHTML='';
+    const sections=[
+      ['Objective',project.objective || 'Not provided.'],
+      ['Dataset',project.dataset || 'Not provided.'],
+      ['Tools',project.tools || 'Not provided.'],
+      ['Process',project.process || 'Not provided.'],
+      ['Results',project.result || 'Not provided.'],
+      ['Challenges',project.challenges || 'Not provided.']
+    ];
+    sections.forEach(([title,value])=>{
+      const block=document.createElement('section');
+      block.className='case-study-block';
+      const heading=document.createElement('h4');
+      heading.textContent=title;
+      const paragraph=document.createElement('p');
+      paragraph.textContent=value;
+      block.append(heading,paragraph);
+      content.appendChild(block);
+    });
+    modal.classList.add('open');
+  }
+  document.getElementById('closeCaseStudy').addEventListener('click',()=>document.getElementById('caseStudyModal').classList.remove('open'));
+  document.getElementById('caseStudyModal').addEventListener('click',event=>{
+    if(event.target.id==='caseStudyModal') event.currentTarget.classList.remove('open');
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape') document.getElementById('caseStudyModal').classList.remove('open');
+  });
+
   function updateProjectFilePreview(){
     const individualFiles=Array.from(document.getElementById('projectFiles').files);
     const preview=document.getElementById('projectFilePreview');
@@ -369,6 +422,12 @@
     event.preventDefault();
     const name=document.getElementById('projectName').value.trim();
     const description=document.getElementById('projectDescription').value.trim();
+    const objective=document.getElementById('projectObjective').value.trim();
+    const dataset=document.getElementById('projectDataset').value.trim();
+    const tools=document.getElementById('projectTools').value.trim();
+    const process=document.getElementById('projectProcess').value.trim();
+    const result=document.getElementById('projectResult').value.trim();
+    const challenges=document.getElementById('projectChallenges').value.trim();
     const thumbnail=document.getElementById('projectThumbnail').files[0];
     const individualFiles=Array.from(document.getElementById('projectFiles').files);
     const status=document.getElementById('projectUploadStatus');
@@ -376,6 +435,12 @@
     const formData=new FormData();
     formData.append('name',name);
     formData.append('description',description);
+    formData.append('objective',objective);
+    formData.append('dataset',dataset);
+    formData.append('tools',tools);
+    formData.append('process',process);
+    formData.append('result',result);
+    formData.append('challenges',challenges);
     formData.append('thumbnail',thumbnail,thumbnail.name);
     for(const file of individualFiles){
       formData.append('paths',file.name);
