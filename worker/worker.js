@@ -450,6 +450,38 @@ export default {
     if (url.pathname === "/api/projects/upload" && request.method === "POST") {
       const session = await requireOwner(request, env);
       if (!session) return json({error:"Owner authentication required"}, 403, cors);
+      let body;
+      try { body = await request.json(); }
+      catch { return json({error:"Invalid JSON request"}, 400, cors); }
+      const title = String(body.title || "").trim();
+      const description = String(body.description || "").trim();
+      const projectUrl = String(body.url || "").trim();
+      if (!title || !description || !projectUrl) return json({error:"Title, description and project link are required"}, 400, cors);
+      try { const parsed = new URL(projectUrl); if (!["http:","https:"].includes(parsed.protocol)) throw new Error(); }
+      catch { return json({error:"Project link must be a valid HTTP(S) URL"}, 400, cors); }
+
+      let manifest = [];
+      try {
+        const existing = await githubRequest(
+          env,
+          session.token,
+          "repos/" + env.GITHUB_REPOSITORY + "/contents/projects.json?ref=" + encodeURIComponent(env.GITHUB_BRANCH)
+        );
+        manifest = JSON.parse(decodeGitHubBase64(existing.content));
+      } catch (error) {
+        if (!error.message.includes("GitHub API 404")) throw error;
+      }
+      if (!Array.isArray(manifest)) manifest = [];
+      const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g,"") || "project";
+      manifest = manifest.filter(project => (project.id || project.slug) !== id);
+      manifest.push({id,title,description,url:projectUrl,publishedAt:new Date().toISOString()});
+      await putFile(env, session.token, "projects.json", encoder.encode(JSON.stringify(manifest,null,2)+"\n"), "Publish project " + title);
+      return json({ok:true,id},200,cors);
+    }
+
+    if (url.pathname === "/api/projects/upload-files" && request.method === "POST") {
+      const session = await requireOwner(request, env);
+      if (!session) return json({error:"Owner authentication required"}, 403, cors);
       const form = await request.formData();
       const name = String(form.get("name") || "").trim();
       const description = String(form.get("description") || "").trim();
@@ -546,13 +578,8 @@ export default {
       let body;
       try { body = await request.json(); }
       catch { return json({error:"Invalid JSON request"}, 400, cors); }
-      const slug = String(body.slug || "").trim();
-      if (!slug || !/^[a-z0-9-]+$/.test(slug)) return json({error:"Valid project slug required"}, 400, cors);
-      try {
-        await deleteProjectFiles(env, session.token, slug);
-      } catch (error) {
-        return json({error:"Project delete failed: " + error.message}, 500, cors);
-      }
+      const id = String(body.id || body.slug || "").trim();
+      if (!id || !/^[a-z0-9-]+$/.test(id)) return json({error:"Valid project id required"}, 400, cors);
 
       let manifest = [];
       try {
@@ -561,21 +588,21 @@ export default {
           session.token,
           "repos/" + env.GITHUB_REPOSITORY + "/contents/projects.json?ref=" + encodeURIComponent(env.GITHUB_BRANCH)
         );
-        manifest = JSON.parse(atob(existing.content.replace(/\n/g, "")));
+        manifest = JSON.parse(decodeGitHubBase64(existing.content));
       } catch {}
-      manifest = manifest.filter(item => item.slug !== slug);
+      manifest = manifest.filter(item => (item.id || item.slug) !== id);
       try {
         await putFile(
           env,
           session.token,
           "projects.json",
           encoder.encode(JSON.stringify(manifest, null, 2) + "\n"),
-          "Remove project " + slug
+          "Remove project " + id
         );
       } catch (error) {
         return json({error:"Project files deleted, but manifest update failed: " + error.message}, 500, cors);
       }
-      return json({ok:true, slug}, 200, cors);
+      return json({ok:true,id}, 200, cors);
     }
 
     // Serve the GitHub Pages portfolio through the Worker. OAuth and session

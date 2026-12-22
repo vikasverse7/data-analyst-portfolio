@@ -153,61 +153,23 @@
   </section>
   <!-- STATS: data-count values are animated to the number shown in each card. -->
   <section class="reveal" aria-label="Portfolio statistics"><div class="section-head"><div><div class="eyebrow">Progress at a glance</div><h2>My analytics journey</h2></div></div><div class="stats"><div class="stat"><strong data-count="4">0</strong><span>Core tool areas</span></div><div class="stat"><strong id="publishedProjectCount" data-count="0">0</strong><span>Published projects</span></div><div class="stat"><strong data-count="7">0</strong><span>Skills &amp; techniques</span></div><div class="stat"><strong data-count="1">0</strong><span>Learning journey</span></div></div><p class="form-note">Project and credential counts should be updated with verified work and published outcomes.</p></section>
-  <!-- PROJECTS: Public portfolio area. Project cards will be added only after owner-managed uploads are configured. -->
+  <!-- PROJECTS: Owner-published links to projects hosted in GitHub repositories or elsewhere. -->
   <section id="projects" class="reveal">
     <div class="section-head">
-      <div><div class="eyebrow">Selected work</div><h2>Featured projects</h2></div>
-      <div class="section-note">My published projects will appear here. No sample projects are currently displayed.</div>
-    </div>
-    <div class="panel" style="margin-bottom:18px">
-      <div class="field"><label for="projectSearch">Search projects</label><input id="projectSearch" type="search" placeholder="Search name, description, tools or type"></div>
-      <div class="filters" id="projectFilters" aria-label="Project filters" style="margin-top:12px">
-        <button class="filter-btn active" type="button" data-project-filter="All">All</button>
-        <button class="filter-btn" type="button" data-project-filter="SQL">SQL</button>
-        <button class="filter-btn" type="button" data-project-filter="Python">Python</button>
-        <button class="filter-btn" type="button" data-project-filter="Power BI">Power BI</button>
-        <button class="filter-btn" type="button" data-project-filter="Tableau">Tableau</button>
-        <button class="filter-btn" type="button" data-project-filter="Excel">Excel</button>
-      </div>
+      <div><div class="eyebrow">Selected work</div><h2>Projects</h2></div>
+      <div class="section-note">Browse projects and open them through the link provided by the portfolio owner.</div>
     </div>
     <div id="projectGrid" class="projects"></div>
-    <p id="projectOwnerSignInNote" class="hint" hidden>To upload or delete projects, use <strong>Owner sign in</strong>, then complete GitHub OAuth. After sign-in, use the Worker-hosted portfolio and confirm <strong>Owner signed in</strong> is displayed.</p>
-    <button id="showAllProjects" class="btn secondary" type="button" hidden style="margin-top:18px">Show all projects</button>
     <p id="projectsStatus" style="color:var(--muted)">Checking for published projects…</p>
     <div class="panel" id="projectOwnerPanel" hidden style="margin-top:24px">
-      <h3>Owner project upload</h3>
-      <p style="color:var(--muted)">Use <strong>Choose Files</strong> to browse Data (D:) and select individual project files. The file dialog shows files and folders; open folders as needed, then select the files you want to upload. Files will be published under <strong>projects/&lt;project-name&gt;/</strong> in the portfolio repository.</p>
+      <h3>Add project link</h3>
       <form id="projectUploadForm">
-        <div class="field"><label for="projectName">Project name</label><input id="projectName" name="name" required placeholder="My analytics project"></div>
-        <div class="field" style="margin-top:12px"><label for="projectDescription">Project description</label><textarea id="projectDescription" name="description" required placeholder="Describe the problem, tools, approach and key result..." style="min-height:90px"></textarea></div>
-        <div class="field" style="margin-top:12px"><label for="projectType">Project type</label><input id="projectType" name="projectType" placeholder="Dashboard, analysis, report"></div>
-        <div class="field" style="margin-top:12px"><label for="projectGithub">GitHub/demo link</label><input id="projectGithub" name="github" type="url" placeholder="https://github.com/…"></div>
-        <div class="field" style="margin-top:12px"><label for="projectDemo">Live demo link</label><input id="projectDemo" name="demo" type="url" placeholder="https://…"></div>
-        <div class="field" style="margin-top:12px"><label for="projectDashboard">Dashboard embed URL (Power BI/Tableau, optional)</label><input id="projectDashboard" name="dashboard" type="url" placeholder="https://app.powerbi.com/view?r=…"></div>
-        <details style="margin-top:12px">
-          <summary>Optional case-study details</summary>
-          <div class="field" style="margin-top:12px"><label for="projectObjective">Objective</label><textarea id="projectObjective" name="objective" placeholder="What decision or problem did this project address?" style="min-height:72px"></textarea></div>
-          <div class="field" style="margin-top:12px"><label for="projectDataset">Dataset</label><textarea id="projectDataset" name="dataset" placeholder="Data source, size, timeframe or limitations..." style="min-height:72px"></textarea></div>
-          <div class="field" style="margin-top:12px"><label for="projectTools">Tools</label><input id="projectTools" name="tools" placeholder="SQL, Python, Power BI"></div>
-          <div class="field" style="margin-top:12px"><label for="projectProcess">Process</label><textarea id="projectProcess" name="process" placeholder="Cleaning, analysis, visualization and validation steps..." style="min-height:72px"></textarea></div>
-          <div class="field" style="margin-top:12px"><label for="projectResult">Results</label><textarea id="projectResult" name="result" placeholder="Include measurable outcomes where available..." style="min-height:72px"></textarea></div>
-          <div class="field" style="margin-top:12px"><label for="projectChallenges">Challenges</label><textarea id="projectChallenges" name="challenges" placeholder="Constraints, trade-offs and lessons learned..." style="min-height:72px"></textarea></div>
-        </details>
-        <div class="field" style="margin-top:12px"><label for="projectThumbnail">Project thumbnail</label><input id="projectThumbnail" name="thumbnail" type="file" accept="image/*" required></div>
-        <div class="project-dropzone" id="projectDropzone" style="margin-top:12px">
-          <strong>Drag project files here</strong>
-          <div style="color:var(--muted);font-size:12px">or use the file picker</div>
-          <label for="projectFiles"><strong>Choose Files</strong></label>
-          <input id="projectFiles" name="projectFiles" type="file" multiple required>
-        </div>
-        <div class="upload-progress" id="projectUploadProgress" hidden><span id="projectUploadProgressBar"></span></div>
-        <div id="projectFilePreview" style="display:none;margin-top:10px">
-          <b>Selected files</b>
-          <ul id="projectFileList" style="margin:6px 0 0;padding-left:20px;color:var(--muted);max-height:180px;overflow:auto"></ul>
-        </div>
-        <button class="btn" type="submit" style="margin-top:12px">Upload project</button>
+        <div class="field"><label for="projectName">Project title</label><input id="projectName" required placeholder="Sales dashboard"></div>
+        <div class="field" style="margin-top:12px"><label for="projectDescription">Project description</label><textarea id="projectDescription" required placeholder="Describe the project, tools and outcome..." style="min-height:100px"></textarea></div>
+        <div class="field" style="margin-top:12px"><label for="projectUrl">Project link</label><input id="projectUrl" type="url" required placeholder="https://github.com/username/project or live project URL"></div>
+        <button class="btn" type="submit" style="margin-top:12px">Publish project</button>
       </form>
-      <p id="projectUploadStatus" role="status" aria-live="polite" style="color:var(--accent);margin:12px 0 0"></p>
+      <p id="projectUploadStatus" role="status" aria-live="polite" style="margin-top:12px"></p>
     </div>
   </section>
   <!-- CREDENTIALS: Education details and certificate cards with image thumbnails/PDF links. -->
@@ -371,6 +333,7 @@
   }
   checkResumeOwner();
 
+  /* Legacy Projects implementation retained temporarily for reference.
   // PUBLIC PROJECTS: projects.json is updated by the owner upload Worker.
   let allProjects=[];
   let showAllProjects=false;
@@ -675,6 +638,87 @@
     request.onerror=()=>{progress.hidden=true;status.textContent='Upload failed: Network or CORS error.';};
     request.send(formData);
   });
+
+  */
+
+  let isOwner=false;
+  let allProjects=[];
+  async function loadProjects(){
+    const grid=document.getElementById('projectGrid');
+    const status=document.getElementById('projectsStatus');
+    const count=document.getElementById('publishedProjectCount');
+    try{
+      const response=await fetch('projects.json',{cache:'no-store'});
+      if(!response.ok) throw new Error('Project manifest unavailable');
+      allProjects=await response.json();
+      if(!Array.isArray(allProjects)) allProjects=[];
+      count.textContent=String(allProjects.length);
+      count.dataset.count=String(allProjects.length);
+      grid.innerHTML='';
+      if(!allProjects.length){
+        status.textContent='No projects have been published yet.';
+        return;
+      }
+      status.hidden=true;
+      allProjects.forEach(project=>{
+        const card=document.createElement('article');
+        card.className='panel project project-card';
+        card.innerHTML='<div class="project-body"><h3></h3><p class="project-description"></p><div class="actions"><a class="btn" target="_blank" rel="noopener noreferrer">Open project</a></div></div>';
+        card.querySelector('h3').textContent=project.title || project.name || 'Untitled project';
+        card.querySelector('.project-description').textContent=project.description || '';
+        const link=card.querySelector('a');
+        link.href=project.url || '#';
+        if(isOwner){
+          const remove=document.createElement('button');
+          remove.type='button';
+          remove.className='btn secondary';
+          remove.textContent='Delete';
+          remove.addEventListener('click',async()=>{
+            if(!confirm('Delete this project?'))return;
+            remove.disabled=true;
+            const response=await fetch(WORKER_URL+'/api/projects',{
+              method:'DELETE',
+              headers:{'content-type':'application/json'},
+              credentials:'include',
+              body:JSON.stringify({id:project.id || project.slug})
+            });
+            if(!response.ok){remove.disabled=false;alert('Delete failed: '+await response.text());return;}
+            loadProjects();
+          });
+          card.querySelector('.actions').appendChild(remove);
+        }
+        grid.appendChild(card);
+      });
+    }catch(error){
+      status.hidden=false;
+      status.textContent='Projects could not be loaded.';
+    }
+  }
+
+  document.getElementById('projectUploadForm').addEventListener('submit',async event=>{
+    event.preventEvent?.();
+    event.preventDefault();
+    const title=document.getElementById('projectName').value.trim();
+    const description=document.getElementById('projectDescription').value.trim();
+    const url=document.getElementById('projectUrl').value.trim();
+    const status=document.getElementById('projectUploadStatus');
+    if(!title || !description || !url){status.textContent='Enter a title, description and project link.';return;}
+    status.textContent='Publishing…';
+    try{
+      const response=await fetch(WORKER_URL+'/api/projects/upload',{
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        credentials:'include',
+        body:JSON.stringify({title,description,url})
+      });
+      const text=await response.text();
+      if(!response.ok) throw new Error(text || 'Publish failed');
+      status.textContent='Project published.';
+      event.currentTarget.reset();
+      setTimeout(loadProjects,1000);
+    }catch(error){status.textContent='Publish failed: '+(error.message || 'Please try again.');}
+  });
+  loadProjects();
 
   document.getElementById('resumeUploadForm').addEventListener('submit',async event=>{
     event.preventDefault();
