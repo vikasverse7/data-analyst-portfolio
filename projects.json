@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "name": "sql project",
+    "slug": "sql-project",
+    "description": "used sql in it",
+    "objective": "",
+    "dataset": "",
+    "tools": "",
+    "process": "",
+    "result": "",
+    "challenges": "",
+    "projectType": "analysis",
+    "github": "",
+    "demo": "",
+    "dashboard": "",
+    "publishedAt": "2026-12-22T07:55:21.286Z",
+    "thumbnail": "projects/sql-project/thumbnail.jpeg",
+    "url": "projects/sql-project/",
+    "files": [
+      "1_ecom.sql",
+      "2_ecom.sql",
+      "3_ecom.sql"
+    ],
+    "fileCount": 3
+  }
+]
