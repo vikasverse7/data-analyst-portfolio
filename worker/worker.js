@@ -223,7 +223,7 @@ function decodeGitHubBase64(value) {
   return decoder.decode(base64ToBytes(value.replace(/\n/g, "")));
 }
 
-async function createProjectCommit(env, token, slug, name, projectFiles, thumbnailPath, thumbnailBytes, manifestBytes) {
+async function createProjectCommitAttempt(env, token, slug, name, projectFiles, thumbnailPath, thumbnailBytes, manifestBytes) {
   const branchRef = await githubRequest(
     env,
     token,
@@ -295,6 +295,20 @@ async function createProjectCommit(env, token, slug, name, projectFiles, thumbna
     "repos/" + env.GITHUB_REPOSITORY + "/git/refs/heads/" + encodeURIComponent(env.GITHUB_BRANCH),
     {method:"PATCH", headers:{"content-type":"application/json"}, body:JSON.stringify({sha:newCommit.sha})}
   );
+}
+
+async function createProjectCommit(env, token, slug, name, projectFiles, thumbnailPath, thumbnailBytes, manifestBytes) {
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await createProjectCommitAttempt(env, token, slug, name, projectFiles, thumbnailPath, thumbnailBytes, manifestBytes);
+      return;
+    } catch (error) {
+      lastError = error;
+      if (!error.message.includes("GitHub API 422") && !error.message.includes("Update is not a fast forward")) throw error;
+    }
+  }
+  throw lastError;
 }
 
 export default {
