@@ -272,7 +272,7 @@
     let exists=false;
     let lastModified='';
     try{
-      const response=await fetch('resume.pdf', {method:'HEAD',cache:'no-store'});
+      const response=await fetch('resume.pdf?check='+Date.now(), {method:'HEAD',cache:'no-store'});
       exists=response.ok;
       lastModified=response.headers.get('last-modified') || '';
     }catch{}
@@ -292,6 +292,8 @@
       resumeStatus.textContent='A published resume is available.';
     }else{
       resumeStatus.textContent='No resume.pdf has been published yet.';
+      document.getElementById('resumeUpdated').hidden=true;
+      document.getElementById('resumePreviewFrame').removeAttribute('src');
     }
     const uploadArea=document.getElementById('resumeUploadArea');
     const singleEntryNote=document.getElementById('resumeSingleEntryNote');
@@ -456,11 +458,20 @@
       let result;
       try{result=JSON.parse(resultText);}catch{}
       status.textContent=result?.alreadyMissing?'resume.pdf was already absent.':'resume.pdf deleted. GitHub Pages may take a moment to update.';
+      const uploadArea=document.getElementById('resumeUploadArea');
+      const singleEntryNote=document.getElementById('resumeSingleEntryNote');
+      const deleteButton=document.getElementById('deleteResumeButton');
+      uploadArea.hidden=false;
+      singleEntryNote.hidden=true;
+      deleteButton.hidden=true;
       resumeDownload.hidden=true;
       document.getElementById('resumeDownloadFile').hidden=true;
       document.getElementById('resumePreview').hidden=true;
+      document.getElementById('resumePreviewFrame').removeAttribute('src');
       resumeStatus.textContent='No resume.pdf has been published yet.';
       refreshResumeAvailability();
+      setTimeout(refreshResumeAvailability,5000);
+      setTimeout(refreshResumeAvailability,15000);
     }catch(error){status.textContent='Delete failed: ' + (error.message || 'Please try again.');}
   });
 
