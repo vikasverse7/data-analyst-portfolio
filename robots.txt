@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vikasverse7.github.io/data-analyst-portfolio/sitemap.xml
