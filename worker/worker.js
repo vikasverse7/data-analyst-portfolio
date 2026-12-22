@@ -219,6 +219,84 @@ async function deleteProjectFiles(env, token, slug) {
   }
 }
 
+function decodeGitHubBase64(value) {
+  return decoder.decode(base64ToBytes(value.replace(/\n/g, "")));
+}
+
+async function createProjectCommit(env, token, slug, name, projectFiles, thumbnailPath, thumbnailBytes, manifestBytes) {
+  const branchRef = await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/git/ref/heads/" + encodeURIComponent(env.GITHUB_BRANCH)
+  );
+  const commit = await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/git/commits/" + branchRef.object.sha
+  );
+
+  const entries = [];
+  for (const projectFile of projectFiles) {
+    const blob = await githubRequest(
+      env,
+      token,
+      "repos/" + env.GITHUB_REPOSITORY + "/git/blobs",
+      {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({
+        content:bytesToBase64(projectFile.bytes),
+        encoding:"base64"
+      })}
+    );
+    entries.push({path:"projects/" + slug + "/" + projectFile.path, mode:"100644", type:"blob", sha:blob.sha});
+  }
+  const thumbnailBlob = await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/git/blobs",
+    {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({
+      content:bytesToBase64(thumbnailBytes),
+      encoding:"base64"
+    })}
+  );
+  entries.push({path:thumbnailPath, mode:"100644", type:"blob", sha:thumbnailBlob.sha});
+
+  const manifestBlob = await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/git/blobs",
+    {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({
+      content:bytesToBase64(manifestBytes),
+      encoding:"base64"
+    })}
+  );
+  entries.push({path:"projects.json", mode:"100644", type:"blob", sha:manifestBlob.sha});
+
+  const tree = await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/git/trees",
+    {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({
+      base_tree:commit.tree.sha,
+      tree:entries
+    })}
+  );
+  const newCommit = await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/git/commits",
+    {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({
+      message:"Upload project " + name,
+      tree:tree.sha,
+      parents:[branchRef.object.sha]
+    })}
+  );
+  await githubRequest(
+    env,
+    token,
+    "repos/" + env.GITHUB_REPOSITORY + "/git/refs/heads/" + encodeURIComponent(env.GITHUB_BRANCH),
+    {method:"PATCH", headers:{"content-type":"application/json"}, body:JSON.stringify({sha:newCommit.sha})}
+  );
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -384,19 +462,8 @@ export default {
           return json({error:"Invalid project path"}, 400, cors);
         }
       }
-      for (let i = 0; i < files.length; i++) {
-        const relative = String(paths[i] || files[i].name).replace(/^\/+/, "");
-        await putFile(
-          env,
-          session.token,
-          "projects/" + slug + "/" + relative,
-          new Uint8Array(await files[i].arrayBuffer()),
-          "Upload project " + name
-        );
-      }
       const thumbnailExtension = (thumbnail.name.match(/\.[a-z0-9]+$/i)?.[0] || ".jpg").toLowerCase();
       const thumbnailPath = "projects/" + slug + "/thumbnail" + thumbnailExtension;
-      await putFile(env, session.token, thumbnailPath, new Uint8Array(await thumbnail.arrayBuffer()), "Upload thumbnail for " + name);
 
       let manifest = [];
       try {
@@ -405,8 +472,10 @@ export default {
           session.token,
           "repos/" + env.GITHUB_REPOSITORY + "/contents/projects.json?ref=" + encodeURIComponent(env.GITHUB_BRANCH)
         );
-        manifest = JSON.parse(atob(existing.content.replace(/\n/g, "")));
-      } catch {}
+        manifest = JSON.parse(decodeGitHubBase64(existing.content));
+      } catch (error) {
+        if (!error.message.includes("GitHub API 404")) throw error;
+      }
       manifest = manifest.filter(item => item.slug !== slug);
       const uploadedPaths=paths.map(relative => String(relative).replace(/^\/+/, ""));
       const entryFile=uploadedPaths.find(path => path.toLowerCase().endsWith('/index.html') || path.toLowerCase() === 'index.html') ||
@@ -434,13 +503,25 @@ export default {
         files:uploadedPaths,
         fileCount:files.length
       });
-      await putFile(
-        env,
-        session.token,
-        "projects.json",
-        encoder.encode(JSON.stringify(manifest, null, 2) + "\n"),
-        "Update project manifest"
-      );
+      const projectFiles=[];
+      for (let i = 0; i < files.length; i++) {
+        const relative = String(paths[i] || files[i].name).replace(/^\/+/, "");
+        projectFiles.push({path:relative, bytes:new Uint8Array(await files[i].arrayBuffer())});
+      }
+      try {
+        await createProjectCommit(
+          env,
+          session.token,
+          slug,
+          name,
+          projectFiles,
+          thumbnailPath,
+          new Uint8Array(await thumbnail.arrayBuffer()),
+          encoder.encode(JSON.stringify(manifest, null, 2) + "\n")
+        );
+      } catch (error) {
+        return json({error:"Project upload failed: " + error.message}, 502, cors);
+      }
       return json({ok:true, slug}, 200, cors);
     }
 
