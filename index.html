@@ -130,6 +130,17 @@
       <div><div class="eyebrow">Selected work</div><h2>Featured projects</h2></div>
       <div class="section-note">My published projects will appear here. No sample projects are currently displayed.</div>
     </div>
+    <div class="panel" style="margin-bottom:18px">
+      <div class="field"><label for="projectSearch">Search projects</label><input id="projectSearch" type="search" placeholder="Search name, description, tools or type"></div>
+      <div class="filters" id="projectFilters" aria-label="Project filters" style="margin-top:12px">
+        <button class="filter-btn active" type="button" data-project-filter="All">All</button>
+        <button class="filter-btn" type="button" data-project-filter="SQL">SQL</button>
+        <button class="filter-btn" type="button" data-project-filter="Python">Python</button>
+        <button class="filter-btn" type="button" data-project-filter="Power BI">Power BI</button>
+        <button class="filter-btn" type="button" data-project-filter="Tableau">Tableau</button>
+        <button class="filter-btn" type="button" data-project-filter="Excel">Excel</button>
+      </div>
+    </div>
     <div id="projectGrid" class="projects"></div>
     <button id="showAllProjects" class="btn secondary" type="button" hidden style="margin-top:18px">Show all projects</button>
     <p id="projectsStatus" style="color:var(--muted)">Checking for published projects…</p>
@@ -310,6 +321,16 @@
   let allProjects=[];
   let showAllProjects=false;
   let isOwner=false;
+  let projectFilter='All';
+  function filteredProjects(){
+    const query=document.getElementById('projectSearch').value.trim().toLowerCase();
+    return allProjects.filter(project=>{
+      const searchable=[project.name,project.description,project.projectType,project.tools].filter(Boolean).join(' ').toLowerCase();
+      const matchesSearch=!query || searchable.includes(query);
+      const matchesFilter=projectFilter==='All' || searchable.includes(projectFilter.toLowerCase());
+      return matchesSearch && matchesFilter;
+    });
+  }
   async function loadProjects(){
     const grid=document.getElementById('projectGrid');
     const status=document.getElementById('projectsStatus');
@@ -321,9 +342,12 @@
       grid.innerHTML='';
       if(!allProjects.length){status.textContent='No projects have been published yet.';showAllButton.hidden=true;return;}
       status.hidden=true;
-      showAllButton.hidden=allProjects.length<=2;
+      const filtered=filteredProjects();
+      grid.innerHTML='';
+      if(!filtered.length){status.hidden=false;status.textContent='No projects match the current search or filter.';showAllButton.hidden=true;return;}
+      showAllButton.hidden=filtered.length<=2;
       showAllButton.textContent=showAllProjects?'Show fewer projects':'Show all projects';
-      const visibleProjects=showAllProjects?allProjects:allProjects.slice(0,2);
+      const visibleProjects=showAllProjects?filtered:filtered.slice(0,2);
       visibleProjects.forEach(project=>{
         const article=document.createElement('article');
         article.className='panel project project-card';
@@ -397,6 +421,15 @@
   loadProjects();
   document.getElementById('showAllProjects').addEventListener('click',()=>{
     showAllProjects=!showAllProjects;
+    loadProjects();
+  });
+  document.getElementById('projectSearch').addEventListener('input',()=>{showAllProjects=false;loadProjects();});
+  document.getElementById('projectFilters').addEventListener('click',event=>{
+    const button=event.target.closest('[data-project-filter]');
+    if(!button)return;
+    projectFilter=button.dataset.projectFilter;
+    document.querySelectorAll('[data-project-filter]').forEach(filterButton=>filterButton.classList.toggle('active',filterButton===button));
+    showAllProjects=false;
     loadProjects();
   });
 
