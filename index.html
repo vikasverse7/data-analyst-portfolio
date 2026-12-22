@@ -411,15 +411,17 @@
         article.querySelector('h3').textContent=project.name;
         article.querySelector('.project-description').textContent=project.description || 'No description provided.';
         const projectLinks=article.querySelector('.project-links');
-        if(project.projectType) projectLinks.textContent='Type: '+project.projectType;
-        if(project.publishedAt) projectLinks.textContent+=(projectLinks.textContent?' · ':'')+'Published: '+new Date(project.publishedAt).toLocaleDateString();
+        const projectLinkText=[];
+        if(project.projectType) projectLinkText.push('Type: '+project.projectType);
+        if(project.publishedAt) projectLinkText.push('Published: '+new Date(project.publishedAt).toLocaleDateString());
+        projectLinks.textContent=projectLinkText.join(' · ');
         if(project.github){
           const githubLink=document.createElement('a');
           githubLink.href=project.github;
           githubLink.textContent='GitHub';
           githubLink.target='_blank';
           githubLink.rel='noopener noreferrer';
-          projectLinks.appendChild(document.createTextNode(projectLinks.textContent?' · ':''));
+          if(projectLinks.textContent) projectLinks.appendChild(document.createTextNode(' · '));
           projectLinks.appendChild(githubLink);
         }
         if(project.demo){
@@ -484,7 +486,8 @@
         grid.appendChild(article);
       });
     }catch{
-      status.textContent='No projects have been published yet.';
+      status.hidden=false;
+      status.textContent='Projects could not be loaded. Please refresh the page.';
     }
   }
   loadProjects();
@@ -672,6 +675,8 @@
       try{result=JSON.parse(resultText);}catch{}
       status.textContent=result?.alreadyMissing?'resume.pdf was already absent.':'resume.pdf deleted. GitHub Pages may take a moment to update.';
       resumeDownload.hidden=true;
+      document.getElementById('resumeDownloadFile').hidden=true;
+      document.getElementById('resumePreview').hidden=true;
       resumeStatus.textContent='No resume.pdf has been published yet.';
       refreshResumeAvailability();
     }catch(error){status.textContent='Delete failed: ' + (error.message || 'Please try again.');}
